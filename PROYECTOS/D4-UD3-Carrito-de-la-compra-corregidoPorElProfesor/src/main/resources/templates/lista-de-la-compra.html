@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>TIENDA</title>
+</head>
+<body>
+    <h1>LISTA DE LA COMPRA</h1>
+    <table>
+        <tr th:each="producto : ${productos}">
+            <td th:text="${producto}"></td>
+            <td th:text="${carrito.get(producto)}"></td>
+
+        </tr>
+    </table>
+</body>
+</html>

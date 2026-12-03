@@ -6,6 +6,7 @@
   <component name="ChangeListManager">
     <list default="true" id="ffa98c90-af37-403c-9336-92294217da55" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/TEORIA/bitacora-dia-dieciseis.md" beforeDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -55,23 +56,23 @@
 }</component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.0" />
-      <entry key="MS500" value="1.0" />
-      <entry key="S2" value="1.0" />
-      <entry key="S5" value="1.0" />
-      <entry key="S10" value="1.0" />
-      <entry key="S30" value="1.0" />
-      <entry key="S60" value="1.000000000059149" />
-      <entry key="M2" value="1.0000657940189726" />
-      <entry key="M5" value="1.3134962166101563" />
-      <entry key="M10" value="6.354218277193828" />
-      <entry key="M15" value="14.807599532387378" />
-      <entry key="M30" value="36.63030352828532" />
-      <entry key="H1" value="58.24941554436365" />
-      <entry key="H2" value="73.57238251624212" />
-      <entry key="H4" value="82.71044964314747" />
-      <entry key="D1" value="91.1991639656666" />
-      <entry key="W1" value="92.7405515844616" />
+      <entry key="MS100" value="1.001631075148074" />
+      <entry key="MS500" value="1.342595890372034" />
+      <entry key="S2" value="3.166399675855383" />
+      <entry key="S5" value="5.736694235226239" />
+      <entry key="S10" value="9.047049624112756" />
+      <entry key="S30" value="18.80086036374892" />
+      <entry key="S60" value="26.787139122604206" />
+      <entry key="M2" value="34.78293496044106" />
+      <entry key="M5" value="51.85319353676246" />
+      <entry key="M10" value="73.63110295256219" />
+      <entry key="M15" value="89.59455901191221" />
+      <entry key="M30" value="127.7468424033712" />
+      <entry key="H1" value="178.22059479679862" />
+      <entry key="H2" value="225.29524970259772" />
+      <entry key="H4" value="258.539988029553" />
+      <entry key="D1" value="293.1699222733556" />
+      <entry key="W1" value="299.8612673670358" />
     </decayedCancelled>
     <decayedSelected>
       <entry key="MS100" value="0.0" />
@@ -93,23 +94,23 @@
       <entry key="W1" value="0.0" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="0.05006686734935138" />
-      <entry key="MS500" value="0.5494271087884398" />
-      <entry key="S2" value="0.860949188338904" />
-      <entry key="S5" value="0.9418700958589573" />
-      <entry key="S10" value="0.9704999205867857" />
-      <entry key="S30" value="0.9900683286467772" />
-      <entry key="S60" value="0.9950217730102501" />
-      <entry key="M2" value="0.9975735696213738" />
-      <entry key="M5" value="1.3124896884578594" />
-      <entry key="M10" value="6.353645891899657" />
-      <entry key="M15" value="14.807141892765234" />
-      <entry key="M30" value="36.62997748540293" />
-      <entry key="H1" value="58.24920466749963" />
-      <entry key="H2" value="73.57226017230781" />
-      <entry key="H4" value="82.71038343828153" />
-      <entry key="D1" value="91.19915215307553" />
-      <entry key="W1" value="92.74054987676594" />
+      <entry key="MS100" value="0.9541918216431782" />
+      <entry key="MS500" value="1.329471549937944" />
+      <entry key="S2" value="3.157999294891456" />
+      <entry key="S5" value="5.731326856916525" />
+      <entry key="S10" value="9.043592226187256" />
+      <entry key="S30" value="18.799082292531303" />
+      <entry key="S60" value="26.785891122416775" />
+      <entry key="M2" value="34.78208422348187" />
+      <entry key="M5" value="51.85257319901576" />
+      <entry key="M10" value="73.63057764891245" />
+      <entry key="M15" value="89.5940792063608" />
+      <entry key="M30" value="127.7464108519402" />
+      <entry key="H1" value="178.22024189336315" />
+      <entry key="H2" value="225.29500906701517" />
+      <entry key="H4" value="258.53984518935636" />
+      <entry key="D1" value="293.16989458047436" />
+      <entry key="W1" value="299.8612633040326" />
     </decayedShown>
   </component>
   <component name="ProjectColorInfo">{
@@ -129,7 +130,7 @@
     "codeWithMe.voiceChat.enabledByDefault": "false",
     "git-widget-placeholder": "practica-d3-ud3-spring-security",
     "kotlin-language-version-configured": "true",
-    "last_opened_file_path": "/home/alumno/Escritorio/CARPETA DE CLASES/DWS",
+    "last_opened_file_path": "/home/alumno/Escritorio/CARPETA DE CLASES/DWS/PROYECTOS/D4-UD3-Carrito-de-la-compra",
     "node.js.detected.package.eslint": "true",
     "node.js.detected.package.jshint": "true",
     "node.js.detected.package.tslint": "true",

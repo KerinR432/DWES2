@@ -1,3 +1,0 @@
-# DIA DIECISEIS
-
-no

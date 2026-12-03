@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>TIENDA</title>
+</head>
+<body>
+    <h1>ALQUILA TU PELICULA <b>FAVORITA</b> </h1>
+
+    <form method="post" th:action="@{/}">
+        <table>
+            <tr th:each="producto : ${productos}">
+                <td th:text="${producto}"></td>
+                <td><input th:name="'cantidad_' + ${producto}" type="number" min="0" th:value="${carrito.get(producto)}"></td>
+            </tr>
+        </table>
+
+        <button type="submit">FINALIZAR COMPRA</button>
+        <button th:formaction="@{/compra}" name="compra" type="submit" value="Finalizar compra">FINALIZAR COMPRA</button>
+    </form>
+</body>
+</html>
