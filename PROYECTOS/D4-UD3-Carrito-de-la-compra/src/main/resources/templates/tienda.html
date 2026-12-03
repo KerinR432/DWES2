@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>TIENDA</title>
+</head>
+<body>
+    <h1>TIENDA MAS HAYA DEL BORDE GALACTICO</h1>
+
+    <form method="post" th:action="@{/tienda}">
+        <ul>
+            <li th:each="p : ${producto}">
+                <span th:text="${p.key}"></span> (stock: <span th:text="${p.value}"></span>)
+                <input th:name="'cantidad_' + ${p.key}" type="number" min="0">
+            </li>
+
+        </ul>
+
+        <button type="submit">COMPRAR</button>
+    </form>
+</body>
+</html>
