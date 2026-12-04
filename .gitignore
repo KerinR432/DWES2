@@ -1,92 +1,33 @@
 # =============================================================
-# .gitignore — Raíz del repositorio DWES2
+# .gitignore — DWS / DWES2
 # =============================================================
-# Buenas prácticas (senior):
-#   - Ignorar secretos, dependencias, artefactos generados y config personal/IDE.
-#   - NO ignorar código fuente, recursos ni documentación del curso.
-#   - Cada proyecto Spring Boot mantiene su propio .gitignore (build/, .gradle/...);
-#     este cubre lo transversal del repo.
-#   - Los archivos ya trackeados NO desaparecen al ignorarlos: hay que
-#     desregistrarlos con `git rm --cached` (ver paso 2).
 
-# ---------- Secretos y entorno (NUNCA subir al repo) ----------
+# --- Entorno y credenciales (NUNCA subir al repo) ---
 .env
 .env.*
 !.env.example
-*.pem
-*.key
-*.p12
-*.jks
-*.keystore
-secrets.*
-credentials.*
-config.local.*
 
-# ---------- IDEs y editores (configuración personal) ----------
+# --- Dependencias ---
+node_modules/
+vendor/
+
+# --- IDEs y editores ---
 .idea/
 .vscode/
-*.iml
-*.iws
-*.ipr
-.project
-.classpath
-.settings/
 *.swp
 *.swo
-*~
-out/
 
-# ---------- Sistema operativo ----------
+# --- Sistema ---
 .DS_Store
 Thumbs.db
 desktop.ini
-ehthumbs.db
-Icon?
 
-# ---------- Dependencias y caches de gestores ----------
-node_modules/
-vendor/
-.pnp.*
-.yarn/cache
-.yarn/unplugged
-.yarn/build-state.yml
-.yarn/install-state.gz
-
-# ---------- Java / Spring Boot / Gradle / Maven ----------
+# --- Build y caché ---
+dist/
 build/
-target/
-.gradle/
-.mvn/
-*.class
-*.jar
-*.war
-*.ear
-*.nar
-# El wrapper de Gradle SÍ debe versionarse (permite compilar sin Gradle instalado)
-!gradle/wrapper/gradle-wrapper.jar
-!**/gradle/wrapper/gradle-wrapper.jar
-hs_err_pid*
-replay_pid*
+.cache/
 
-# ---------- Logs, temporales y respaldos ----------
+# --- Logs y temporales ---
 *.log
-*.log.*
-*.tmp
 *.bak
-*.orig
-*.rej
-*.pid
-*.seed
-*.pid.lock
-logs/
-
-# ---------- Spring Boot generado ----------
-HELP.md
-
-# ---------- OpenCode / tooling personal del agente ----------
-.opencode/
-
-# ---------- Binarios grandes ----------
-# Los PDFs del curso se versionan a propósito. Si en el futuro añades
-# binarios pesados, usa Git LFS en lugar de commitearlos.
-# *.pdf
+*.tmp
