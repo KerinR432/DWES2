@@ -26,6 +26,10 @@ desktop.ini
 dist/
 build/
 .cache/
+.gradle/
+
+# --- Herramientas locales ---
+.agentbridge/
 
 # --- Logs y temporales ---
 *.log
