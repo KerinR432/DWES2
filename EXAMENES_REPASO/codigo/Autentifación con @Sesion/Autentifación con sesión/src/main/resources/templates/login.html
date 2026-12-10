@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>LOGIN</title>
+</head>
+<body>
+    <form method="post" th:object="${usuario}" th:action="@{/login}">
+        <label>Introduce nombre de usuario</label>
+        <input id="nombre" th:field="*{nombre}" type="text"/><br/>
+        <label>Introduce contraseña del usuario</label>
+        <input id="password" th:field="*{password}" type="password"/>
+        <button type="submit">Enviar</button>
+    </form>
+</body>
+</html>
