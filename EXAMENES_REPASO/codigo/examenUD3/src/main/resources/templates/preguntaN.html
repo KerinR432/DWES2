@@ -1,0 +1,41 @@
+<!DOCTYPE HTML>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+	<title>Examen UD3(RA4) Test de Java</title>
+</head>
+
+<body>
+	<h1>Examen UD3(RA4) Test de Java</h1>
+	<h2>Responda a las siguientes 5 preguntas por valor de 2 puntos cada una:</h2>
+		<a href="/pregunta1">  __Pregunta 1__  </a>
+		<a href="/pregunta2">  __Pregunta 2__  </a>
+		<a href="/pregunta3">  __Pregunta 3__  </a>
+		<a href="/pregunta4">  __Pregunta 4__  </a>
+		<a href="/pregunta5">  __Pregunta 5__  </a>
+	
+	<h2 th:text="|Pregunta ${numPregunta}" />
+	<p th:text="|¿Cuál es el resultado de la siguiente operación aritmética en Java? ${pregunta}|" />
+	
+	<form method="post">
+		<ul>
+			<li th:each="respuesta : ${respuestas}">
+				<input type="radio"  th:name="respuesta" th:value="${respuesta}" th:text="${respuesta}" th:checked="${respuesta==enviada}"/>
+			</li>
+		</ul>
+		
+		<input type="submit" name="enviar" value="Enviar" />
+		
+	</form>
+	<h2 th:text="${mensaje}" />
+	<a th:if="${numPregunta > 1}" th:href="|/pregunta${numPregunta - 1}|"><<<<< Anterior <<<<<</a>
+	<a th:if="${numPregunta < 5}" th:href="|/pregunta${numPregunta + 1}|">>>>>> Siguiente >>>>></a>
+	<p />
+   <h2>Resultados:</h2>
+   <h3 th:text="|Acertadas: ${acertadas}|" />
+   <h3 th:text="|Nota: ${nota}|" />
+   <p />
+   <a href="/">Volver a empezar</a>
+</body>
+
+</html>
