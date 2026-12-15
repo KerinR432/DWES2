@@ -1,0 +1,3683 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Apuntes de Sesiones — Examen práctico DWES</title>
+<style>
+@page {
+    size: A4;
+    margin: 13mm 12mm 14mm 12mm;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+    font-size: 9.6pt;
+    line-height: 1.38;
+    color: #1f2328;
+    margin: 0;
+    background: #ffffff;
+}
+
+h1, h2, h3, h4 {
+    font-family: "Segoe UI Semibold", "Segoe UI", Arial, sans-serif;
+    line-height: 1.2;
+    color: #0b3d6b;
+    page-break-after: avoid;
+}
+
+h1 {
+    font-size: 19pt;
+    margin: 0 0 6pt 0;
+    padding-bottom: 4pt;
+    border-bottom: 2px solid #0b3d6b;
+}
+
+h2 {
+    font-size: 14pt;
+    margin: 15pt 0 5pt 0;
+    padding-bottom: 2pt;
+    border-bottom: 1px solid #d0d7de;
+}
+
+h3 {
+    font-size: 11.2pt;
+    margin: 11pt 0 4pt 0;
+    color: #124e78;
+}
+
+h4 {
+    font-size: 10pt;
+    margin: 9pt 0 3pt 0;
+}
+
+p { margin: 0 0 5pt 0; }
+
+ul, ol { margin: 0 0 6pt 0; padding-left: 18pt; }
+li { margin: 0 0 2pt 0; }
+
+blockquote {
+    margin: 6pt 0;
+    padding: 6pt 9pt;
+    border-left: 4px solid #2f81f7;
+    background: #f1f7ff;
+    color: #243b53;
+    page-break-inside: avoid;
+}
+
+blockquote p { margin: 0 0 3pt 0; }
+blockquote p:last-child { margin-bottom: 0; }
+
+code {
+    font-family: "Cascadia Mono", "Consolas", "Courier New", monospace;
+    font-size: 8.3pt;
+    background: #f2f4f7;
+    padding: 0.5pt 2.2pt;
+    border-radius: 3px;
+    color: #24292f;
+}
+
+pre {
+    background: #f6f8fa;
+    border: 1px solid #d8dee4;
+    border-radius: 5px;
+    padding: 6pt 8pt;
+    margin: 5pt 0 7pt 0;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+    page-break-inside: auto;
+}
+
+pre code {
+    background: none;
+    padding: 0;
+    font-size: 7.9pt;
+    line-height: 1.28;
+    color: #24292f;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 5pt 0 8pt 0;
+    font-size: 8.4pt;
+    page-break-inside: avoid;
+}
+
+th, td {
+    border: 1px solid #c9d1d9;
+    padding: 3pt 4pt;
+    text-align: left;
+    vertical-align: top;
+}
+
+th {
+    background: #eef3f8;
+    color: #0b3d6b;
+    font-weight: 600;
+}
+
+tr:nth-child(even) td { background: #fafbfc; }
+
+a { color: #0b5cad; text-decoration: none; }
+
+hr {
+    border: none;
+    border-top: 1px solid #d0d7de;
+    margin: 10pt 0;
+}
+
+table, pre { break-inside: auto; }
+blockquote { break-inside: avoid; }
+
+h1 { break-before: auto; }
+
+body > h1:first-of-type { margin-top: 0; }
+
+@media print {
+    body { font-size: 9.4pt; }
+    pre code { font-size: 7.7pt; }
+    table { font-size: 8.2pt; }
+    a { color: #0b5cad; }
+}
+</style>
+</head>
+<body>
+<h1 id="apuntes-de-sesiones-examen-practico-dwes">Apuntes de Sesiones — Examen práctico DWES</h1>
+<h2 id="las-3-formas-de-sesion-todos-los-escenarios-que-pueden-caer">Las 3 formas de sesión + todos los escenarios que pueden caer</h2>
+<blockquote>
+<p><strong>Módulo:</strong> Desarrollo Web en Entorno Servidor (DWES) · 2.º DAW<br />
+<strong>Entorno:</strong> Java 21 · Spring Boot 4.x · Thymeleaf · Gradle · Jakarta EE<br />
+<strong>Documento:</strong> apuntes de combate para examen práctico. Incluye las tres técnicas nuevas de sesión, los ejercicios que ya has hecho y una chuleta final para tener al lado.</p>
+</blockquote>
+<hr />
+<h2 id="como-usar-este-documento">Cómo usar este documento</h2>
+<ul>
+<li><strong>Si tienes 2 minutos antes de entrar:</strong> lee el <a href="#0-mapa-de-emergencia-si-el-enunciado-dice">mapa de emergencia</a> y la <a href="#12-chuleta-final-de-una-pagina">chuleta final</a>.</li>
+<li><strong>Si tienes 20 minutos:</strong> lee los capítulos <a href="#2-los-tres-metodos-de-sesion">2</a> y <a href="#3-thymeleaf-plantillas-que-funcionan-a-la-primera">3</a>.</li>
+<li><strong>Si estás practicando:</strong> copia las recetas de los capítulos <a href="#4-escenario-a-formulario-encadenado-quiz">4</a>, <a href="#5-escenario-b-login-logout-y-zonas-privadas">5</a> y <a href="#6-escenario-c-carrito-de-la-compra">6</a>.</li>
+<li><strong>Si algo falla:</strong> ve directo al <a href="#10-errores-excepciones-y-su-solucion">capítulo 10</a>.</li>
+</ul>
+<blockquote>
+<p><strong>Regla de oro:</strong> si el enunciado dice “que se recuerde entre peticiones”, “sin campos hidden”, “sin parámetros en la URL” o “por usuario”, la respuesta es <strong>sesión</strong>. Si dice “que dure días” o “preferencia pequeña”, es <strong>cookie</strong>. Si dice “bean” o “componente de sesión”, es <strong><code>@SessionScope</code></strong>.</p>
+</blockquote>
+<h2 id="que-hay-de-nuevo-en-estos-apuntes">Qué hay de nuevo en estos apuntes</h2>
+<ul>
+<li>Los <strong>tres métodos de sesión</strong> explicados desde cero y aplicados al <strong>mismo ejercicio</strong> (quiz de varios pasos), para que veas la diferencia exacta.</li>
+<li>El <strong>login con los tres métodos</strong>: <code>HttpSession</code>, <code>@SessionAttributes</code> y bean <code>@SessionScope</code>.</li>
+<li><strong>BCrypt</strong> integrado con el login y la sesión: registro, <code>matches</code>, las tres variantes y las trampas típicas.</li>
+<li>El patrón <strong>get-or-create</strong> para no repetir <code>NullPointerException</code>.</li>
+<li><strong>Plantillas Thymeleaf</strong> que funcionan a la primera (selects, checkboxes, <code>th:object</code>, <code>th:field</code>).</li>
+<li>Recetas de <strong>carrito</strong>, <strong>juego con intentos</strong>, <strong>cookies</strong> y <strong>migración de hidden a sesión</strong>.</li>
+<li>Una <strong>chuleta final</strong> y una <strong>checklist de todos los flancos</strong> para el examen.</li>
+</ul>
+<hr />
+<h2 id="indice">Índice</h2>
+<ol start="0">
+<li><a href="#0-mapa-de-emergencia-si-el-enunciado-dice">Mapa de emergencia: si el enunciado dice…</a></li>
+<li><a href="#1-que-es-una-sesion-y-que-pasa-por-debajo">Qué es una sesión y qué pasa por debajo</a></li>
+<li><a href="#2-los-tres-metodos-de-sesion">Los tres métodos de sesión</a></li>
+<li><a href="#3-thymeleaf-plantillas-que-funcionan-a-la-primera">Thymeleaf: plantillas que funcionan a la primera</a></li>
+<li><a href="#4-escenario-a-formulario-encadenado-quiz">Escenario A — Formulario encadenado / quiz</a></li>
+<li><a href="#5-escenario-b-login-logout-y-zonas-privadas">Escenario B — Login, logout y zonas privadas (+ BCrypt)</a></li>
+<li><a href="#6-escenario-c-carrito-de-la-compra">Escenario C — Carrito de la compra</a></li>
+<li><a href="#7-escenario-d-juego-contador-e-intentos">Escenario D — Juego, contador e intentos</a></li>
+<li><a href="#8-escenario-e-cookies-cuando-el-enunciado-las-pida">Escenario E — Cookies cuando el enunciado las pida</a></li>
+<li><a href="#9-escenario-f-migrar-campos-hidden-a-sesion">Escenario F — Migrar campos hidden a sesión</a></li>
+<li><a href="#10-errores-excepciones-y-su-solucion">Errores, excepciones y su solución</a></li>
+<li><a href="#11-plan-de-examen-minuto-a-minuto">Plan de examen minuto a minuto</a></li>
+<li><a href="#12-chuleta-final-de-una-pagina">Chuleta final de una página</a></li>
+<li><a href="#13-checklist-todos-los-flancos-cubiertos">Checklist: todos los flancos cubiertos</a></li>
+</ol>
+<hr />
+<h1 id="0-mapa-de-emergencia-si-el-enunciado-dice">0. Mapa de emergencia: si el enunciado dice…</h1>
+<table>
+<thead>
+<tr>
+<th>Lo que pide el enunciado</th>
+<th>Técnica que debes usar</th>
+<th>Dónde está</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>“Que se recuerde entre peticiones”, “sin hidden”, “sin parámetros en la URL”</td>
+<td><code>HttpSession</code> manual</td>
+<td><a href="#21-metodo-1-httpsession-manual">2.1</a></td>
+</tr>
+<tr>
+<td>“Formulario por pasos con <code>Model</code> y Thymeleaf”, “que no se pierdan los datos”</td>
+<td><code>@SessionAttributes</code></td>
+<td><a href="#22-metodo-2-sessionattributes">2.2</a></td>
+</tr>
+<tr>
+<td>“Un bean/componente que dure toda la sesión”, “estado reutilizable”</td>
+<td><code>@SessionScope</code></td>
+<td><a href="#23-metodo-3-bean-con-sessionscope">2.3</a></td>
+</tr>
+<tr>
+<td>“Login”, “zona privada”, “no entrar sin usuario”</td>
+<td><code>HttpSession</code> + comprobar atributo</td>
+<td><a href="#5-escenario-b-login-logout-y-zonas-privadas">5</a></td>
+</tr>
+<tr>
+<td>“Contraseña”, “BCrypt”, “hash”, “no guardar en claro”</td>
+<td><code>BCryptPasswordEncoder</code> + <code>matches</code></td>
+<td><a href="#511-bcrypt-contrasenas-hasheadas-en-el-login">5.11</a></td>
+</tr>
+<tr>
+<td>“Cerrar sesión”, “logout”, “volver a empezar de cero”</td>
+<td><code>session.invalidate()</code> o <code>SessionStatus.setComplete()</code></td>
+<td><a href="#510-logout-y-reset-en-cada-metodo">5.10</a></td>
+</tr>
+<tr>
+<td>“Carrito”, “añadir/quitar productos”, “total”</td>
+<td><code>Map</code> dentro de <code>HttpSession</code></td>
+<td><a href="#6-escenario-c-carrito-de-la-compra">6</a></td>
+</tr>
+<tr>
+<td>“Número secreto”, “intentos”, “historial”, “contador por usuario”</td>
+<td>Objeto de estado en sesión</td>
+<td><a href="#7-escenario-d-juego-contador-e-intentos">7</a></td>
+</tr>
+<tr>
+<td>“Preferencia que dure días”, “recordarme”, “tema/idioma”</td>
+<td>Cookie (mejor <code>ResponseCookie</code>)</td>
+<td><a href="#8-escenario-e-cookies-cuando-el-enunciado-las-pida">8</a></td>
+</tr>
+<tr>
+<td>“Ya tienes el proyecto con campos <code>hidden</code>, cámbialo”</td>
+<td>Sustituir hidden por sesión</td>
+<td><a href="#9-escenario-f-migrar-campos-hidden-a-sesion">9</a></td>
+</tr>
+<tr>
+<td>“No se puede usar sesión”</td>
+<td>Campos <code>hidden</code> + <code>@RequestParam</code></td>
+<td><a href="#9-escenario-f-migrar-campos-hidden-a-sesion">9</a></td>
+</tr>
+<tr>
+<td>“No se puede usar <code>FlashAttribute</code>”</td>
+<td>No lo uses: guarda en sesión o en <code>Model</code></td>
+<td><a href="#34-redirect-prg-y-datos-que-se-pierden">3.4</a></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Consejo:</strong> elige <strong>un solo método</strong> para el estado principal y no lo mezcles. Si empiezas con <code>HttpSession</code>, termina con <code>HttpSession</code>. Mezclar <code>@SessionAttributes</code> con <code>session.setAttribute</code> para la misma clave es la forma más rápida de perder datos y de no saber qué está pasando.</p>
+</blockquote>
+<hr />
+<h1 id="1-que-es-una-sesion-y-que-pasa-por-debajo">1. Qué es una sesión y qué pasa por debajo</h1>
+<h2 id="11-http-no-recuerda">1.1. HTTP no recuerda</h2>
+<p>HTTP es <strong>sin estado</strong>: cada petición es independiente. El servidor recibe, responde y se olvida. Por eso un carrito, un login o un formulario por pasos necesitan un mecanismo que recuerde al usuario.</p>
+<p>Las cuatro estrategias clásicas:</p>
+<table>
+<thead>
+<tr>
+<th>Estrategia</th>
+<th>Dónde vive el estado</th>
+<th>Seguridad</th>
+<th>Uso en el examen</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Campos <code>hidden</code></td>
+<td>En el HTML</td>
+<td>Baja: el usuario puede editarlos</td>
+<td>Solo si prohíben sesiones</td>
+</tr>
+<tr>
+<td>Cookie</td>
+<td>En el navegador</td>
+<td>Baja/media: el usuario puede verla y cambiarla</td>
+<td>Preferencias pequeñas</td>
+</tr>
+<tr>
+<td><strong>Sesión</strong></td>
+<td><strong>En el servidor</strong>, con un id en cookie</td>
+<td><strong>Alta</strong></td>
+<td><strong>La opción normal</strong></td>
+</tr>
+<tr>
+<td>Reescritura de URL</td>
+<td>En la URL (<code>;jsessionid=...</code>)</td>
+<td>Media</td>
+<td>Curiosidad/fallback</td>
+</tr>
+</tbody>
+</table>
+<h2 id="12-el-ticket-del-guardarropa">1.2. El ticket del guardarropa</h2>
+<p>La sesión funciona como un guardarropa:</p>
+<ol>
+<li>El servidor crea una <strong>sesión</strong> y le asigna un identificador.</li>
+<li>Manda ese identificador al navegador en una cookie llamada <strong><code>JSESSIONID</code></strong>.</li>
+<li>El navegador devuelve la cookie en cada petición.</li>
+<li>El servidor busca la sesión por el id y recupera <strong>los datos de ese usuario</strong>.</li>
+<li>Si el id no existe o caducó, el servidor crea una sesión nueva.</li>
+</ol>
+<pre><code class="language-text">Cliente                                   Servidor
+   │  GET /login ───────────────────────►  │
+   │  ◄──── 200 OK + Set-Cookie: JSESSIONID=ABC
+   │                                        │
+   │  POST /login (Cookie: JSESSIONID=ABC) ►│  busca ABC
+   │                                        │  guarda usuario en ABC
+   │  ◄──── 302 / ──────────────────────────│
+   │                                        │
+   │  GET / (Cookie: JSESSIONID=ABC) ──────►│  recupera ABC
+   │  ◄──── 200 OK (ya sabe quién eres) ────│
+</code></pre>
+<blockquote>
+<p><strong>Frase de examen:</strong> “La sesión guarda los datos en el servidor; el cliente solo lleva el identificador en la cookie <code>JSESSIONID</code>.”</p>
+</blockquote>
+<h2 id="13-api-de-httpsession-que-hay-que-saber-de-memoria">1.3. API de <code>HttpSession</code> que hay que saber de memoria</h2>
+<pre><code class="language-java">import jakarta.servlet.http.HttpSession;
+
+session.setAttribute(&quot;clave&quot;, objeto);   // guardar
+Object dato = session.getAttribute(&quot;clave&quot;); // leer (devuelve Object)
+session.removeAttribute(&quot;clave&quot;);        // borrar solo ese dato
+session.invalidate();                    // destruir toda la sesión
+session.getId();                         // id de la sesión
+session.isNew();                         // ¿recién creada?
+session.setMaxInactiveInterval(1800);    // timeout en segundos
+</code></pre>
+<ul>
+<li><code>getAttribute()</code> devuelve <code>Object</code>: hay que <strong>castear</strong>.</li>
+<li><code>setAttribute("x", null)</code> equivale a borrar el atributo.</li>
+<li>Después de <code>invalidate()</code>, no puedes seguir usando esa sesión: lanza <code>IllegalStateException</code>.</li>
+<li>La sesión por defecto caduca a los <strong>30 minutos</strong> en Spring Boot.</li>
+</ul>
+<h2 id="14-configuracion-util">1.4. Configuración útil</h2>
+<p>En <code>src/main/resources/application.properties</code>:</p>
+<pre><code class="language-properties"># Puerto si el 8080 está ocupado
+server.port=8081
+
+# Duración de la sesión (30m por defecto)
+server.servlet.session.timeout=60m
+
+# Seguridad de la cookie de sesión (solo si usas HTTPS)
+# server.servlet.session.cookie.secure=true
+# server.servlet.session.cookie.http-only=true
+</code></pre>
+<blockquote>
+<p><strong>No añadas <code>spring-boot-starter-security</code> “por si acaso”.</strong> Si lo añades sin configurar, Spring Security protege todas las rutas y te pide un usuario <code>user</code> con una contraseña generada en consola. Es una trampa clásica: la app “deja de funcionar” y no es tu login.</p>
+</blockquote>
+<h2 id="15-lo-que-nunca-debes-hacer">1.5. Lo que nunca debes hacer</h2>
+<table>
+<thead>
+<tr>
+<th>Error</th>
+<th>Por qué está mal</th>
+<th>Qué hacer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Guardar el estado en un campo <code>static</code> del controlador</td>
+<td>Lo comparten todos los usuarios</td>
+<td>Guardarlo en sesión</td>
+</tr>
+<tr>
+<td>Guardar el estado en un campo normal del controlador</td>
+<td>El controlador es singleton: también se comparte</td>
+<td>Guardarlo en sesión</td>
+</tr>
+<tr>
+<td>Guardar la contraseña en sesión</td>
+<td>Se queda en el servidor y se puede filtrar</td>
+<td>Guardar solo nombre/rol, nunca la contraseña</td>
+</tr>
+<tr>
+<td>Usar <code>@ApplicationScope</code> para estado de usuario</td>
+<td>Es global para todos</td>
+<td><code>@SessionScope</code></td>
+</tr>
+<tr>
+<td>Mezclar <code>@SessionAttributes</code> y <code>setAttribute</code> para la misma clave</td>
+<td>Dos fuentes de verdad</td>
+<td>Elegir un método</td>
+</tr>
+<tr>
+<td>Confiar en campos <code>hidden</code> para datos importantes</td>
+<td>El usuario los edita</td>
+<td>Sesión</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h1 id="2-los-tres-metodos-de-sesion">2. Los tres métodos de sesión</h1>
+<h2 id="20-comparativa-rapida">2.0. Comparativa rápida</h2>
+<table>
+<thead>
+<tr>
+<th>Aspecto</th>
+<th>1. <code>HttpSession</code> manual</th>
+<th>2. <code>@SessionAttributes</code></th>
+<th>3. Bean <code>@SessionScope</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cómo se guarda</td>
+<td><code>session.setAttribute("x", obj)</code></td>
+<td><code>model.addAttribute("x", obj)</code></td>
+<td>Spring gestiona el bean</td>
+</tr>
+<tr>
+<td>Cómo se lee</td>
+<td><code>(Tipo) session.getAttribute("x")</code></td>
+<td>Parámetro <code>Tipo x</code> o <code>@ModelAttribute("x")</code></td>
+<td>Campo inyectado</td>
+</tr>
+<tr>
+<td>Cast/warning</td>
+<td>Sí</td>
+<td>No</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Código</td>
+<td>Más largo</td>
+<td>Medio</td>
+<td>Corto</td>
+</tr>
+<tr>
+<td>Reiniciar</td>
+<td><code>invalidate()</code> o borrar atributo</td>
+<td>Objeto nuevo en el GET o <code>SessionStatus.setComplete()</code></td>
+<td>Resetear campos o <code>invalidate()</code></td>
+</tr>
+<tr>
+<td>Acoplamiento</td>
+<td>Bajo (Servlet API)</td>
+<td>Medio (Spring MVC)</td>
+<td>Alto (Spring)</td>
+</tr>
+<tr>
+<td>Cuándo usarlo</td>
+<td>Control total, examen seguro</td>
+<td>Formulario por pasos con <code>Model</code></td>
+<td>Estado reutilizable/bean</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Regla práctica:</strong></p>
+<ul>
+<li>Si quieres <strong>control total</strong> y ver exactamente qué hay en sesión → <strong>método 1</strong>.</li>
+<li>Si tienes un <strong>formulario por pasos con Thymeleaf y <code>Model</code></strong> → <strong>método 2</strong>.</li>
+<li>Si el enunciado dice <strong>bean/componente de sesión</strong> o quieres inyección limpia → <strong>método 3</strong>.</li>
+</ul>
+<blockquote>
+<p>Los tres métodos guardan el estado <strong>en el servidor</strong>. La diferencia es solo cómo lo gestiona Spring. El resultado para el usuario es el mismo.</p>
+</blockquote>
+<hr />
+<h2 id="21-metodo-1-httpsession-manual">2.1. Método 1 — <code>HttpSession</code> manual</h2>
+<h3 id="esqueleto-minimo">Esqueleto mínimo</h3>
+<pre><code class="language-java">import jakarta.servlet.http.HttpSession;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+
+@Controller
+public class MiController {
+
+    // Recuperar o crear: el patrón que evita NullPointerException
+    private MiEstado getEstado(HttpSession session) {
+        MiEstado estado = (MiEstado) session.getAttribute(&quot;estado&quot;);
+        if (estado == null) {
+            estado = new MiEstado();
+            session.setAttribute(&quot;estado&quot;, estado);
+        }
+        return estado;
+    }
+
+    @GetMapping(&quot;/&quot;)
+    public String inicio(HttpSession session, Model model) {
+        MiEstado estado = new MiEstado();       // empezar de cero
+        session.setAttribute(&quot;estado&quot;, estado);
+        model.addAttribute(&quot;estado&quot;, estado);
+        return &quot;inicio&quot;;
+    }
+
+    @PostMapping(&quot;/&quot;)
+    public String procesar(MiEstado form, HttpSession session, Model model) {
+        MiEstado estado = getEstado(session);
+        estado.setNombre(form.getNombre());     // actualizar
+        model.addAttribute(&quot;estado&quot;, estado);
+        return &quot;resultado&quot;;
+    }
+
+    @PostMapping(&quot;/reset&quot;)
+    public String reset(HttpSession session) {
+        session.invalidate();                   // borra TODO
+        return &quot;redirect:/&quot;;
+    }
+}
+</code></pre>
+<h3 id="las-tres-formas-de-obtener-la-sesion">Las tres formas de obtener la sesión</h3>
+<pre><code class="language-java">// 1. Parámetro del método (la más usada)
+@GetMapping(&quot;/a&quot;)
+public String a(HttpSession session) { ... }
+
+// 2. A través de la petición
+@GetMapping(&quot;/b&quot;)
+public String b(HttpServletRequest request) {
+    HttpSession session = request.getSession(); // getSession(true)
+    ...
+}
+
+// 3. Inyectada como dependencia (menos habitual)
+@Autowired
+private HttpSession session;
+</code></pre>
+<blockquote>
+<p>En el examen usa la <strong>1</strong>: es la más clara y no necesita imports raros.</p>
+</blockquote>
+<h3 id="cast-y-suppresswarnings">Cast y <code>@SuppressWarnings</code></h3>
+<pre><code class="language-java">@SuppressWarnings(&quot;unchecked&quot;)
+Map&lt;Producto, Integer&gt; carrito =
+        (Map&lt;Producto, Integer&gt;) session.getAttribute(&quot;carrito&quot;);
+</code></pre>
+<p>El warning no es un error: el compilador no puede saber qué tipo había dentro de <code>Object</code>. <code>@SuppressWarnings("unchecked")</code> le dice “sé lo que hago”. Si el tipo real no coincide, tendrás un <code>ClassCastException</code> en ejecución.</p>
+<h3 id="cuando-mutar-y-cuando-volver-a-setattribute">Cuándo mutar y cuándo volver a <code>setAttribute</code></h3>
+<pre><code class="language-java">// Si recuperas el objeto, lo modificas y es el mismo objeto:
+MiEstado estado = (MiEstado) session.getAttribute(&quot;estado&quot;);
+estado.setNombre(&quot;Nuevo&quot;);        // ya está modificado en sesión
+
+// Si creas uno nuevo, tienes que volver a guardarlo:
+MiEstado nuevo = new MiEstado();
+session.setAttribute(&quot;estado&quot;, nuevo);
+</code></pre>
+<blockquote>
+<p>Si guardas una <code>List</code> o un <code>Map</code> y lo modificas (<code>add</code>, <code>put</code>), el cambio se ve en sesión porque es el mismo objeto. Si reasignas la variable a otra lista, tienes que volver a hacer <code>setAttribute</code>.</p>
+</blockquote>
+<h3 id="reset-y-logout">Reset y logout</h3>
+<pre><code class="language-java">// Borrar solo el estado del juego, sin cerrar sesión
+session.removeAttribute(&quot;partida&quot;);
+
+// Cerrar sesión entera
+session.invalidate();
+</code></pre>
+<hr />
+<h2 id="22-metodo-2-sessionattributes">2.2. Método 2 — <code>@SessionAttributes</code></h2>
+<h3 id="que-hace">Qué hace</h3>
+<ul>
+<li>Se pone <strong>a nivel de clase</strong> del controlador.</li>
+<li>Declara qué atributos del <code>Model</code> deben vivir en la sesión.</li>
+<li>Cuando ese atributo se añade al <code>Model</code>, Spring lo guarda en la sesión.</li>
+<li>En las peticiones siguientes, Spring lo recupera y lo inyecta como parámetro.</li>
+<li>No hay casts ni <code>getAttribute</code>.</li>
+</ul>
+<pre><code class="language-java">import org.springframework.web.bind.annotation.SessionAttributes;
+import org.springframework.web.bind.annotation.ModelAttribute;
+
+@Controller
+@SessionAttributes(&quot;estado&quot;)   // el nombre debe coincidir con el del Model
+public class MiController {
+
+    @GetMapping(&quot;/&quot;)
+    public String inicio(Model model) {
+        MiEstado estado = new MiEstado();
+        model.addAttribute(&quot;estado&quot;, estado); // esto lo siembra en sesión
+        return &quot;inicio&quot;;
+    }
+
+    @PostMapping(&quot;/&quot;)
+    public String procesar(@ModelAttribute(&quot;estado&quot;) MiEstado estado, Model model) {
+        // Spring ya te ha dado el objeto que estaba en sesión
+        // y le ha aplicado los campos del formulario.
+        model.addAttribute(&quot;estado&quot;, estado);
+        return &quot;resultado&quot;;
+    }
+}
+</code></pre>
+<h3 id="reglas-que-hay-que-respetar">Reglas que hay que respetar</h3>
+<ol>
+<li><strong>El nombre coincide exactamente</strong>: <code>@SessionAttributes("estado")</code> ↔ <code>model.addAttribute("estado", ...)</code> ↔ <code>@ModelAttribute("estado")</code> ↔ <code>th:object="${estado}"</code>.</li>
+<li><strong>Se siembra en el GET</strong>: en la primera petición la sesión está vacía; crea el objeto y añádelo al <code>Model</code>.</li>
+<li><strong>El objeto se actualiza solo</strong>: al ser el mismo objeto de sesión, los cambios de los setters se conservan.</li>
+<li><strong>No mezcles</strong> con <code>session.setAttribute("estado", ...)</code> para la misma clave.</li>
+<li><strong><code>@SessionAttributes</code> es de ese controlador</strong>. Si otro controlador necesita leerlo, usa <code>@SessionAttribute</code> (singular).</li>
+</ol>
+<h3 id="sessionattribute-sin-s-no-es-lo-mismo"><code>@SessionAttribute</code> (sin “s”) no es lo mismo</h3>
+<table>
+<thead>
+<tr>
+<th>Anotación</th>
+<th>Dónde va</th>
+<th>Qué hace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>@SessionAttributes("x")</code></td>
+<td>En la clase</td>
+<td>Declara que <code>x</code> del <code>Model</code> se guarde en sesión</td>
+</tr>
+<tr>
+<td><code>@SessionAttribute("x")</code></td>
+<td>En un parámetro</td>
+<td>Inyecta un atributo <strong>ya existente</strong> de la sesión</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-java">@GetMapping(&quot;/&quot;)
+public String inicio(
+        @SessionAttribute(value = &quot;usuario&quot;, required = false) Usuario usuario) {
+    if (usuario == null) {
+        return &quot;redirect:/login&quot;;
+    }
+    return &quot;index&quot;;
+}
+</code></pre>
+<blockquote>
+<p><strong>Trampa:</strong> si pones <code>@SessionAttribute("usuario")</code> sin <code>required = false</code> y el usuario no ha hecho login, Spring lanza una excepción. En rutas públicas/protegidas usa siempre <code>required = false</code> y comprueba <code>null</code>.</p>
+</blockquote>
+<h3 id="reiniciar-con-sessionattributes">Reiniciar con <code>@SessionAttributes</code></h3>
+<pre><code class="language-java">import org.springframework.web.bind.support.SessionStatus;
+
+@PostMapping(&quot;/reset&quot;)
+public String reset(SessionStatus status) {
+    status.setComplete();   // borra los atributos gestionados por @SessionAttributes
+    return &quot;redirect:/&quot;;
+}
+</code></pre>
+<ul>
+<li><code>setComplete()</code> solo borra los atributos declarados en <strong>ese</strong> controlador.</li>
+<li>Si quieres cerrar sesión entera (login), es más seguro <code>session.invalidate()</code>.</li>
+</ul>
+<h3 id="errores-tipicos-de-sessionattributes">Errores típicos de <code>@SessionAttributes</code></h3>
+<table>
+<thead>
+<tr>
+<th>Error</th>
+<th>Causa</th>
+<th>Solución</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>El GET recibe <code>null</code></td>
+<td>La sesión aún no tiene el objeto</td>
+<td>Crear <code>new</code> en el GET y añadirlo al <code>Model</code></td>
+</tr>
+<tr>
+<td>Los datos no se guardan</td>
+<td>El nombre del <code>Model</code> no coincide con el de la anotación</td>
+<td>Revisar nombres</td>
+</tr>
+<tr>
+<td><code>SessionRequiredException</code></td>
+<td>Usas <code>@SessionAttribute</code> sin <code>required=false</code></td>
+<td>Añadir <code>required=false</code></td>
+</tr>
+<tr>
+<td>Sigue habiendo datos viejos</td>
+<td>No has reiniciado el objeto/sesión</td>
+<td><code>setComplete()</code> o nuevo objeto en el GET</td>
+</tr>
+<tr>
+<td><code>Neither BindingResult nor plain target object...</code></td>
+<td><code>th:object</code> apunta a un atributo que no está en el <code>Model</code></td>
+<td>Añadirlo con <code>model.addAttribute</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="23-metodo-3-bean-con-sessionscope">2.3. Método 3 — Bean con <code>@SessionScope</code></h2>
+<h3 id="el-bean">El bean</h3>
+<pre><code class="language-java">import org.springframework.stereotype.Component;
+import org.springframework.web.context.annotation.SessionScope;
+
+import java.io.Serializable;
+
+@Component
+@SessionScope
+public class EstadoSesion implements Serializable {
+    private String nombre;
+    private Integer paso;
+
+    public String getNombre() { return nombre; }
+    public void setNombre(String nombre) { this.nombre = nombre; }
+
+    public Integer getPaso() { return paso; }
+    public void setPaso(Integer paso) { this.paso = paso; }
+}
+</code></pre>
+<ul>
+<li><code>@Component</code>: Spring lo detecta como bean.</li>
+<li><code>@SessionScope</code>: <strong>una instancia por sesión de usuario</strong>.</li>
+<li><code>Serializable</code>: recomendable si la sesión se persiste/replica; no cuesta nada.</li>
+<li>Debe estar dentro del paquete raíz de la aplicación o de un subpaquete escaneado.</li>
+</ul>
+<h3 id="el-controlador">El controlador</h3>
+<pre><code class="language-java">import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+
+@Controller
+public class MiController {
+
+    private final EstadoSesion estado;   // inyección por constructor
+
+    public MiController(EstadoSesion estado) {
+        this.estado = estado;
+    }
+
+    @GetMapping(&quot;/&quot;)
+    public String inicio(Model model) {
+        estado.setNombre(null);   // reiniciar el bean, NO hacer new
+        estado.setPaso(1);
+        model.addAttribute(&quot;estado&quot;, estado);
+        return &quot;inicio&quot;;
+    }
+
+    @PostMapping(&quot;/&quot;)
+    public String procesar(Formulario form, Model model) {
+        estado.setNombre(form.getNombre());
+        model.addAttribute(&quot;estado&quot;, estado);
+        return &quot;resultado&quot;;
+    }
+}
+</code></pre>
+<h3 id="reglas-y-trampas">Reglas y trampas</h3>
+<ul>
+<li><strong>No hagas <code>new EstadoSesion()</code></strong> en el controlador: romperías la referencia que gestiona Spring. Para reiniciar, pon los campos a <code>null</code>/valores iniciales o llama a un método <code>reset()</code>.</li>
+<li><strong>No lo guardes en un campo <code>static</code></strong>.</li>
+<li><strong>No uses <code>@RequestScope</code></strong>: se recrea en cada petición y pierdes el estado.</li>
+<li><strong>No uses <code>@ApplicationScope</code></strong>: sería global para todos los usuarios.</li>
+<li>Si necesitas logout, inyecta <code>HttpSession</code> y haz <code>session.invalidate()</code>; la próxima petición creará un bean nuevo.</li>
+<li>En un interceptor, no busques el bean por un nombre en <code>HttpSession</code>: Spring lo guarda con una clave interna. Inyecta el bean en el interceptor o usa un atributo marcador.</li>
+</ul>
+<hr />
+<h1 id="3-thymeleaf-plantillas-que-funcionan-a-la-primera">3. Thymeleaf: plantillas que funcionan a la primera</h1>
+<h2 id="31-las-cinco-etiquetas-que-mas-vas-a-usar">3.1. Las cinco etiquetas que más vas a usar</h2>
+<pre><code class="language-html">&lt;!-- Texto --&gt;
+&lt;p th:text=&quot;${mensaje}&quot;&gt;&lt;/p&gt;
+
+&lt;!-- Condición --&gt;
+&lt;p th:if=&quot;${usuario != null}&quot; th:text=&quot;|Hola ${usuario.nombre}|&quot;&gt;&lt;/p&gt;
+
+&lt;!-- Repetir --&gt;
+&lt;li th:each=&quot;item : ${items}&quot; th:text=&quot;${item}&quot;&gt;&lt;/li&gt;
+
+&lt;!-- Enlace --&gt;
+&lt;a th:href=&quot;@{/pagina1}&quot;&gt;Ir a página 1&lt;/a&gt;
+
+&lt;!-- Formulario con objeto --&gt;
+&lt;form method=&quot;post&quot; th:action=&quot;@{/guardar}&quot; th:object=&quot;${datos}&quot;&gt;
+    &lt;input type=&quot;text&quot; th:field=&quot;*{nombre}&quot;&gt;
+    &lt;button type=&quot;submit&quot;&gt;Enviar&lt;/button&gt;
+&lt;/form&gt;
+</code></pre>
+<h2 id="32-thobject-thfield-la-pareja-clave">3.2. <code>th:object</code> + <code>th:field</code> (la pareja clave)</h2>
+<ul>
+<li><code>th:object="${datos}"</code> declara el objeto del formulario.</li>
+<li><code>th:field="*{nombre}"</code> genera automáticamente <code>name="nombre"</code>, <code>id="nombre"</code> y el <code>value</code> actual.</li>
+<li>El atributo <code>datos</code> <strong>tiene que estar en el <code>Model</code></strong>. Si no, error:<br />
+<code>Neither BindingResult nor plain target object for bean name 'datos' available as request attribute</code>.</li>
+</ul>
+<pre><code class="language-java">model.addAttribute(&quot;datos&quot;, datos);   // obligatorio antes de devolver la vista
+return &quot;formulario&quot;;
+</code></pre>
+<h2 id="33-selects-checkboxes-y-radios">3.3. Selects, checkboxes y radios</h2>
+<h3 id="select-simple">Select simple</h3>
+<pre><code class="language-html">&lt;select th:field=&quot;*{signo}&quot;&gt;
+    &lt;option th:each=&quot;s, i : ${signos}&quot;
+            th:value=&quot;${i.index}&quot;
+            th:text=&quot;${s}&quot;&gt;&lt;/option&gt;
+&lt;/select&gt;
+</code></pre>
+<ul>
+<li><code>i.index</code> empieza en <strong>0</strong>.</li>
+<li>Si el primer elemento es <code>""</code>, la opción 0 queda vacía y la validación la rechaza.</li>
+</ul>
+<h3 id="checkboxes-que-se-guardan-en-una-lista">Checkboxes que se guardan en una lista</h3>
+<pre><code class="language-html">&lt;label th:each=&quot;a : ${aficciones}&quot;&gt;
+    &lt;input type=&quot;checkbox&quot; th:field=&quot;*{aficciones}&quot; th:value=&quot;${a}&quot;&gt;
+    &lt;span th:text=&quot;${a}&quot;&gt;&lt;/span&gt;
+&lt;/label&gt;
+</code></pre>
+<ul>
+<li><code>aficciones</code> debe ser <code>List&lt;String&gt;</code> en el objeto.</li>
+<li>Si usas <code>th:name</code> en vez de <code>th:field</code>, pierdes el “marcado” automático al volver con error. Usa <code>th:field</code>.</li>
+</ul>
+<h3 id="radios">Radios</h3>
+<pre><code class="language-html">&lt;label th:each=&quot;opcion : ${opciones}&quot;&gt;
+    &lt;input type=&quot;radio&quot; th:field=&quot;*{respuesta}&quot; th:value=&quot;${opcion}&quot;&gt;
+    &lt;span th:text=&quot;${opcion}&quot;&gt;&lt;/span&gt;
+&lt;/label&gt;
+</code></pre>
+<h2 id="34-redirect-prg-y-datos-que-se-pierden">3.4. Redirect, PRG y datos que se pierden</h2>
+<p><strong>PRG = Post / Redirect / Get.</strong> Después de un POST correcto, redirige para que el usuario no reenvíe el formulario al refrescar.</p>
+<pre><code class="language-java">@PostMapping(&quot;/guardar&quot;)
+public String guardar(Datos datos, HttpSession session) {
+    session.setAttribute(&quot;datos&quot;, datos);
+    return &quot;redirect:/resultado&quot;;   // 302 + GET
+}
+</code></pre>
+<blockquote>
+<p><strong>Ojo:</strong> en un <code>redirect:</code> el <code>Model</code> normal <strong>se pierde</strong>. Si necesitas mostrar un mensaje una sola vez, usa <code>RedirectAttributes.addFlashAttribute(...)</code>; pero si el examen prohíbe <code>FlashAttribute</code>, no lo uses: guarda el dato en sesión o vuelve a calcularlo en el GET.</p>
+</blockquote>
+<h3 id="cuando-devolver-vista-y-cuando-redirigir">Cuándo devolver vista y cuándo redirigir</h3>
+<table>
+<thead>
+<tr>
+<th>Situación</th>
+<th>Qué devolver</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>POST correcto y quieres evitar reenvío</td>
+<td><code>"redirect:/siguiente"</code></td>
+</tr>
+<tr>
+<td>POST con error de validación</td>
+<td><code>"formulario"</code> (misma vista, con <code>errores</code>)</td>
+</tr>
+<tr>
+<td>GET normal</td>
+<td>nombre de la plantilla</td>
+</tr>
+<tr>
+<td>Logout/reset</td>
+<td><code>"redirect:/login"</code> o <code>"redirect:/"</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="35-mostrar-datos-de-sesion-en-la-plantilla">3.5. Mostrar datos de sesión en la plantilla</h2>
+<p>Lo normal es pasarlos por el <code>Model</code>:</p>
+<pre><code class="language-java">model.addAttribute(&quot;usuario&quot;, session.getAttribute(&quot;usuario&quot;));
+</code></pre>
+<p>Pero Thymeleaf también puede leer la sesión directamente:</p>
+<pre><code class="language-html">&lt;p th:text=&quot;${session.usuario.nombre}&quot;&gt;&lt;/p&gt;
+</code></pre>
+<blockquote>
+<p>Úsalo solo para depurar o para un dato suelto. Para el examen es más limpio pasar el objeto por el <code>Model</code>; así la plantilla no depende de la sesión.</p>
+</blockquote>
+<h2 id="36-errores-de-sintaxis-que-restan-puntos">3.6. Errores de sintaxis que restan puntos</h2>
+<table>
+<thead>
+<tr>
+<th>Mal</th>
+<th>Bien</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>th:obeject="${datos}"</code></td>
+<td><code>th:object="${datos}"</code></td>
+</tr>
+<tr>
+<td><code>th:field="nombre"</code></td>
+<td><code>th:field="*{nombre}"</code></td>
+</tr>
+<tr>
+<td><code>th:action="/guardar"</code></td>
+<td><code>th:action="@{/guardar}"</code></td>
+</tr>
+<tr>
+<td><code>th:each="item in ${items}"</code></td>
+<td><code>th:each="item : ${items}"</code></td>
+</tr>
+<tr>
+<td><code>th:text="${item.nombre}"</code> dentro de un <code>th:each</code> sin cerrar</td>
+<td>Cerrar bien la etiqueta</td>
+</tr>
+<tr>
+<td><code>th:if="${usuario}"</code> cuando puede ser <code>null</code></td>
+<td><code>th:if="${usuario != null}"</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h1 id="4-escenario-a-formulario-encadenado-quiz">4. Escenario A — Formulario encadenado / quiz</h1>
+<p>Este es el escenario más probable: un formulario de varios pasos (nombre → signo → aficiones → resultado) que debe recordar lo anterior sin campos <code>hidden</code> ni parámetros en la URL.</p>
+<h2 id="41-el-modelo">4.1. El modelo</h2>
+<pre><code class="language-java">import java.util.ArrayList;
+import java.util.List;
+
+public class Quizz {
+    private String nombre;
+    private Integer signo;
+    private List&lt;String&gt; aficciones = new ArrayList&lt;&gt;();
+    private Integer numEtapa;
+
+    public Quizz() {}
+
+    public String getNombre() { return nombre; }
+    public void setNombre(String nombre) { this.nombre = nombre; }
+
+    public Integer getSigno() { return signo; }
+    public void setSigno(Integer signo) { this.signo = signo; }
+
+    public List&lt;String&gt; getAficciones() { return aficiones; }
+    public void setAficciones(List&lt;String&gt; aficciones) { this.aficciones = aficiones; }
+
+    public Integer getNumEtapa() { return numEtapa; }
+    public void setNumEtapa(Integer numEtapa) { this.numEtapa = numEtapa; }
+}
+</code></pre>
+<p>Constantes del quiz:</p>
+<pre><code class="language-java">static final String[] SIGNOS = {
+    &quot;&quot;, &quot;Aries&quot;, &quot;Tauro&quot;, &quot;Géminis&quot;, &quot;Cáncer&quot;, &quot;Leo&quot;, &quot;Virgo&quot;,
+    &quot;Libra&quot;, &quot;Escorpio&quot;, &quot;Sagitario&quot;, &quot;Capricornio&quot;, &quot;Acuario&quot;, &quot;Piscis&quot;
+};
+static final String[] AFICCIONES = {
+    &quot;Deportes&quot;, &quot;Juerga&quot;, &quot;Lectura&quot;, &quot;Relaciones sociales&quot;
+};
+</code></pre>
+<h2 id="42-version-1-httpsession-manual">4.2. Versión 1 — <code>HttpSession</code> manual</h2>
+<pre><code class="language-java">import jakarta.servlet.http.HttpSession;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@Controller
+public class QuizController1 {
+
+    static final String[] SIGNOS = { &quot;&quot;, &quot;Aries&quot;, &quot;Tauro&quot;, &quot;Géminis&quot;, &quot;Cáncer&quot;,
+        &quot;Leo&quot;, &quot;Virgo&quot;, &quot;Libra&quot;, &quot;Escorpio&quot;, &quot;Sagitario&quot;, &quot;Capricornio&quot;, &quot;Acuario&quot;, &quot;Piscis&quot; };
+    static final String[] AFICCIONES = { &quot;Deportes&quot;, &quot;Juerga&quot;, &quot;Lectura&quot;, &quot;Relaciones sociales&quot; };
+
+    private Quizz getQuizz(HttpSession session) {
+        Quizz q = (Quizz) session.getAttribute(&quot;quizz&quot;);
+        if (q == null) {
+            q = new Quizz();
+            q.setNumEtapa(1);
+            session.setAttribute(&quot;quizz&quot;, q);
+        }
+        return q;
+    }
+
+    @GetMapping(&quot;/&quot;)
+    public String inicio(HttpSession session, Model model) {
+        Quizz q = new Quizz();
+        q.setNumEtapa(1);
+        session.setAttribute(&quot;quizz&quot;, q);
+        model.addAttribute(&quot;quizz&quot;, q);
+        model.addAttribute(&quot;signos&quot;, SIGNOS);
+        model.addAttribute(&quot;aficciones&quot;, AFICCIONES);
+        return &quot;etapa1&quot;;
+    }
+
+    @PostMapping(&quot;/&quot;)
+    public String procesar(Quizz form, HttpSession session, Model model) {
+        Quizz q = getQuizz(session);
+        int etapa = q.getNumEtapa() == null ? 1 : q.getNumEtapa();
+
+        // Copiar solo lo que llega en este paso
+        if (form.getNombre() != null &amp;&amp; !form.getNombre().isBlank()) {
+            q.setNombre(form.getNombre());
+        }
+        if (form.getSigno() != null) {
+            q.setSigno(form.getSigno());
+        }
+        if (form.getAficciones() != null &amp;&amp; !form.getAficciones().isEmpty()) {
+            q.setAficciones(form.getAficciones());
+        }
+
+        model.addAttribute(&quot;quizz&quot;, q);
+        model.addAttribute(&quot;signos&quot;, SIGNOS);
+        model.addAttribute(&quot;aficciones&quot;, AFICCIONES);
+
+        String error = validar(q, etapa);
+        if (error != null) {
+            model.addAttribute(&quot;errores&quot;, error);
+            return &quot;etapa&quot; + etapa;
+        }
+
+        q.setNumEtapa(etapa + 1);
+        if (q.getNumEtapa() == 4) {
+            model.addAttribute(&quot;respuestas&quot;, List.of(
+                q.getNombre(),
+                SIGNOS[q.getSigno()],
+                String.join(&quot;, &quot;, q.getAficciones())
+            ));
+            return &quot;etapa4&quot;;
+        }
+        return &quot;etapa&quot; + q.getNumEtapa();
+    }
+
+    private String validar(Quizz q, int etapa) {
+        if (etapa == 1) {
+            if (q.getNombre() == null || q.getNombre().isBlank()) {
+                return &quot;El nombre no puede estar vacío&quot;;
+            }
+            if (q.getNombre().length() &lt; 3 || q.getNombre().length() &gt; 10) {
+                return &quot;La longitud del nombre debe estar entre 3 y 10&quot;;
+            }
+        }
+        if (etapa == 2 &amp;&amp; (q.getSigno() == null || q.getSigno() == 0)) {
+            return &quot;Debes seleccionar un signo&quot;;
+        }
+        if (etapa == 3 &amp;&amp; (q.getAficciones() == null || q.getAficciones().isEmpty())) {
+            return &quot;Debes elegir al menos una afición&quot;;
+        }
+        return null;
+    }
+
+    @PostMapping(&quot;/reset&quot;)
+    public String reset(HttpSession session) {
+        session.invalidate();
+        return &quot;redirect:/&quot;;
+    }
+}
+</code></pre>
+<p><strong>Qué mirar:</strong></p>
+<ul>
+<li><code>getQuizz</code> es el patrón <strong>get-or-create</strong>.</li>
+<li><code>numEtapa</code> vive dentro del objeto, así no hay que guardar dos atributos.</li>
+<li>Tras el último paso devolvemos <code>etapa4</code> directamente. Si el usuario refresca, el navegador reenviará el POST. Para evitarlo, usa la versión con <code>redirect:/resultado</code> que explico en <a href="#45-version-robusta-para-el-ultimo-paso">4.5</a>.</li>
+<li><code>session.invalidate()</code> borra todo y vuelve a empezar.</li>
+</ul>
+<h2 id="43-version-2-sessionattributes">4.3. Versión 2 — <code>@SessionAttributes</code></h2>
+<pre><code class="language-java">import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.support.SessionStatus;
+
+import java.util.List;
+
+@Controller
+@SessionAttributes(&quot;quizz&quot;)
+public class QuizController2 {
+
+    static final String[] SIGNOS = { &quot;&quot;, &quot;Aries&quot;, &quot;Tauro&quot;, &quot;Géminis&quot;, &quot;Cáncer&quot;,
+        &quot;Leo&quot;, &quot;Virgo&quot;, &quot;Libra&quot;, &quot;Escorpio&quot;, &quot;Sagitario&quot;, &quot;Capricornio&quot;, &quot;Acuario&quot;, &quot;Piscis&quot; };
+    static final String[] AFICCIONES = { &quot;Deportes&quot;, &quot;Juerga&quot;, &quot;Lectura&quot;, &quot;Relaciones sociales&quot; };
+
+    @GetMapping(&quot;/&quot;)
+    public String inicio(Model model) {
+        Quizz q = new Quizz();
+        q.setNumEtapa(1);
+        model.addAttribute(&quot;quizz&quot;, q);   // esto lo guarda en sesión
+        model.addAttribute(&quot;signos&quot;, SIGNOS);
+        model.addAttribute(&quot;aficciones&quot;, AFICCIONES);
+        return &quot;etapa1&quot;;
+    }
+
+    @PostMapping(&quot;/&quot;)
+    public String procesar(@ModelAttribute(&quot;quizz&quot;) Quizz q, Model model) {
+        int etapa = q.getNumEtapa() == null ? 1 : q.getNumEtapa();
+        model.addAttribute(&quot;quizz&quot;, q);
+        model.addAttribute(&quot;signos&quot;, SIGNOS);
+        model.addAttribute(&quot;aficciones&quot;, AFICCIONES);
+
+        String error = validar(q, etapa);
+        if (error != null) {
+            model.addAttribute(&quot;errores&quot;, error);
+            return &quot;etapa&quot; + etapa;
+        }
+
+        q.setNumEtapa(etapa + 1);
+        if (q.getNumEtapa() == 4) {
+            model.addAttribute(&quot;respuestas&quot;, List.of(
+                q.getNombre(),
+                SIGNOS[q.getSigno()],
+                String.join(&quot;, &quot;, q.getAficciones())
+            ));
+            return &quot;etapa4&quot;;
+        }
+        return &quot;etapa&quot; + q.getNumEtapa();
+    }
+
+    private String validar(Quizz q, int etapa) {
+        if (etapa == 1) {
+            if (q.getNombre() == null || q.getNombre().isBlank()) {
+                return &quot;El nombre no puede estar vacío&quot;;
+            }
+            if (q.getNombre().length() &lt; 3 || q.getNombre().length() &gt; 10) {
+                return &quot;La longitud del nombre debe estar entre 3 y 10&quot;;
+            }
+        }
+        if (etapa == 2 &amp;&amp; (q.getSigno() == null || q.getSigno() == 0)) {
+            return &quot;Debes seleccionar un signo&quot;;
+        }
+        if (etapa == 3 &amp;&amp; (q.getAficciones() == null || q.getAficciones().isEmpty())) {
+            return &quot;Debes elegir al menos una afición&quot;;
+        }
+        return null;
+    }
+
+    @PostMapping(&quot;/reset&quot;)
+    public String reset(SessionStatus status) {
+        status.setComplete();
+        return &quot;redirect:/&quot;;
+    }
+}
+</code></pre>
+<p><strong>Qué mirar:</strong></p>
+<ul>
+<li>El parámetro <code>@ModelAttribute("quizz") Quizz q</code> <strong>es el objeto de sesión</strong> y Spring le aplica los campos del formulario.</li>
+<li>No hay <code>getAttribute</code> ni cast.</li>
+<li><code>@SessionAttributes("quizz")</code> a nivel de clase es lo que hace la magia.</li>
+<li>Si el usuario entra directamente al POST sin pasar por el GET, <code>q</code> se crea nuevo y <code>numEtapa</code> puede ser <code>null</code>: por eso el <code>?: 1</code>.</li>
+</ul>
+<h2 id="44-version-3-bean-sessionscope">4.4. Versión 3 — Bean <code>@SessionScope</code></h2>
+<pre><code class="language-java">import org.springframework.stereotype.Component;
+import org.springframework.web.context.annotation.SessionScope;
+
+import java.io.Serializable;
+import java.util.ArrayList;
+import java.util.List;
+
+@Component
+@SessionScope
+public class QuizzSesion implements Serializable {
+    private String nombre;
+    private Integer signo;
+    private List&lt;String&gt; aficciones = new ArrayList&lt;&gt;();
+    private Integer numEtapa;
+
+    public String getNombre() { return nombre; }
+    public void setNombre(String nombre) { this.nombre = nombre; }
+
+    public Integer getSigno() { return signo; }
+    public void setSigno(Integer signo) { this.signo = signo; }
+
+    public List&lt;String&gt; getAficciones() { return aficciones; }
+    public void setAficciones(List&lt;String&gt; aficciones) { this.aficciones = aficciones; }
+
+    public Integer getNumEtapa() { return numEtapa; }
+    public void setNumEtapa(Integer numEtapa) { this.numEtapa = numEtapa; }
+}
+</code></pre>
+<pre><code class="language-java">import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@Controller
+public class QuizController3 {
+
+    static final String[] SIGNOS = { &quot;&quot;, &quot;Aries&quot;, &quot;Tauro&quot;, &quot;Géminis&quot;, &quot;Cáncer&quot;,
+        &quot;Leo&quot;, &quot;Virgo&quot;, &quot;Libra&quot;, &quot;Escorpio&quot;, &quot;Sagitario&quot;, &quot;Capricornio&quot;, &quot;Acuario&quot;, &quot;Piscis&quot; };
+    static final String[] AFICCIONES = { &quot;Deportes&quot;, &quot;Juerga&quot;, &quot;Lectura&quot;, &quot;Relaciones sociales&quot; };
+
+    private final QuizzSesion sesion;
+
+    public QuizController3(QuizzSesion sesion) {
+        this.sesion = sesion;
+    }
+
+    @GetMapping(&quot;/&quot;)
+    public String inicio(Model model) {
+        sesion.setNombre(null);
+        sesion.setSigno(null);
+        sesion.setNumEtapa(1);
+        sesion.getAficciones().clear();   // no hacer new QuizzSesion()
+        model.addAttribute(&quot;quizz&quot;, sesion);
+        model.addAttribute(&quot;signos&quot;, SIGNOS);
+        model.addAttribute(&quot;aficciones&quot;, AFICCIONES);
+        return &quot;etapa1&quot;;
+    }
+
+    @PostMapping(&quot;/&quot;)
+    public String procesar(Quizz form, Model model) {
+        int etapa = sesion.getNumEtapa() == null ? 1 : sesion.getNumEtapa();
+
+        if (form.getNombre() != null &amp;&amp; !form.getNombre().isBlank()) {
+            sesion.setNombre(form.getNombre());
+        }
+        if (form.getSigno() != null) {
+            sesion.setSigno(form.getSigno());
+        }
+        if (form.getAficciones() != null &amp;&amp; !form.getAficciones().isEmpty()) {
+            sesion.setAficciones(form.getAficciones());
+        }
+
+        model.addAttribute(&quot;quizz&quot;, sesion);
+        model.addAttribute(&quot;signos&quot;, SIGNOS);
+        model.addAttribute(&quot;aficciones&quot;, AFICCIONES);
+
+        String error = validar(sesion, etapa);
+        if (error != null) {
+            model.addAttribute(&quot;errores&quot;, error);
+            return &quot;etapa&quot; + etapa;
+        }
+
+        sesion.setNumEtapa(etapa + 1);
+        if (sesion.getNumEtapa() == 4) {
+            model.addAttribute(&quot;respuestas&quot;, List.of(
+                sesion.getNombre(),
+                SIGNOS[sesion.getSigno()],
+                String.join(&quot;, &quot;, sesion.getAficciones())
+            ));
+            return &quot;etapa4&quot;;
+        }
+        return &quot;etapa&quot; + sesion.getNumEtapa();
+    }
+
+    private String validar(QuizzSesion q, int etapa) {
+        if (etapa == 1) {
+            if (q.getNombre() == null || q.getNombre().isBlank()) {
+                return &quot;El nombre no puede estar vacío&quot;;
+            }
+            if (q.getNombre().length() &lt; 3 || q.getNombre().length() &gt; 10) {
+                return &quot;La longitud del nombre debe estar entre 3 y 10&quot;;
+            }
+        }
+        if (etapa == 2 &amp;&amp; (q.getSigno() == null || q.getSigno() == 0)) {
+            return &quot;Debes seleccionar un signo&quot;;
+        }
+        if (etapa == 3 &amp;&amp; (q.getAficciones() == null || q.getAficciones().isEmpty())) {
+            return &quot;Debes elegir al menos una afición&quot;;
+        }
+        return null;
+    }
+
+    @PostMapping(&quot;/reset&quot;)
+    public String reset(HttpSession session) {
+        session.invalidate();   // destruye la sesión y el bean
+        return &quot;redirect:/&quot;;
+    }
+}
+</code></pre>
+<p><strong>Qué mirar:</strong></p>
+<ul>
+<li>El bean se inyecta por constructor y es <strong>el mismo</strong> durante toda la sesión.</li>
+<li>En el GET <strong>no se crea</strong> un bean nuevo: se reinician sus campos.</li>
+<li><code>session.invalidate()</code> es la forma más limpia de cerrar sesión; el siguiente GET crea un bean nuevo.</li>
+</ul>
+<hr />
+<h2 id="45-version-robusta-para-el-ultimo-paso">4.5. Versión robusta para el último paso</h2>
+<p>El código anterior devuelve <code>etapa4</code> directamente después del POST. Si el usuario refresca, el navegador reenvía el POST y puede intentar avanzar a la etapa 5 (plantilla inexistente). Para evitarlo, separa el resultado:</p>
+<pre><code class="language-java">@PostMapping(&quot;/&quot;)
+public String procesar(Quizz form, HttpSession session, Model model) {
+    Quizz q = getQuizz(session);
+    int etapa = q.getNumEtapa();
+
+    // ... copiar datos y validar ...
+
+    if (etapa == 3) {
+        q.setNumEtapa(4);
+        session.setAttribute(&quot;quizz&quot;, q);
+        return &quot;redirect:/resultado&quot;;   // PRG
+    }
+
+    q.setNumEtapa(etapa + 1);
+    return &quot;etapa&quot; + q.getNumEtapa();
+}
+
+@GetMapping(&quot;/resultado&quot;)
+public String resultado(HttpSession session, Model model) {
+    Quizz q = (Quizz) session.getAttribute(&quot;quizz&quot;);
+    if (q == null || q.getNumEtapa() == null || q.getNumEtapa() &lt; 4) {
+        return &quot;redirect:/&quot;;
+    }
+    model.addAttribute(&quot;respuestas&quot;, List.of(
+        q.getNombre(), SIGNOS[q.getSigno()], String.join(&quot;, &quot;, q.getAficciones())
+    ));
+    return &quot;resultado&quot;;
+}
+</code></pre>
+<blockquote>
+<p>Si usas <code>@SessionAttributes</code> o <code>@SessionScope</code>, cambia solo la forma de obtener <code>q</code>; el resto es igual.</p>
+</blockquote>
+<h2 id="46-plantillas-del-quiz">4.6. Plantillas del quiz</h2>
+<h3 id="etapa1html"><code>etapa1.html</code></h3>
+<pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html xmlns:th=&quot;http://www.thymeleaf.org&quot;&gt;
+&lt;head&gt;&lt;meta charset=&quot;UTF-8&quot;&gt;&lt;title&gt;Quiz — paso 1&lt;/title&gt;&lt;/head&gt;
+&lt;body&gt;
+&lt;h1&gt;Paso 1: tu nombre&lt;/h1&gt;
+
+&lt;form method=&quot;post&quot; th:action=&quot;@{/}&quot; th:object=&quot;${quizz}&quot;&gt;
+    &lt;p th:if=&quot;${errores != null}&quot; th:text=&quot;${errores}&quot; style=&quot;color:red&quot;&gt;&lt;/p&gt;
+
+    &lt;label for=&quot;nombre&quot;&gt;Nombre:&lt;/label&gt;
+    &lt;input type=&quot;text&quot; id=&quot;nombre&quot; th:field=&quot;*{nombre}&quot;&gt;
+
+    &lt;button type=&quot;submit&quot;&gt;Siguiente&lt;/button&gt;
+&lt;/form&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre>
+<h3 id="etapa2html"><code>etapa2.html</code></h3>
+<pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html xmlns:th=&quot;http://www.thymeleaf.org&quot;&gt;
+&lt;head&gt;&lt;meta charset=&quot;UTF-8&quot;&gt;&lt;title&gt;Quiz — paso 2&lt;/title&gt;&lt;/head&gt;
+&lt;body&gt;
+&lt;h1&gt;Paso 2: tu signo&lt;/h1&gt;
+
+&lt;form method=&quot;post&quot; th:action=&quot;@{/}&quot; th:object=&quot;${quizz}&quot;&gt;
+    &lt;p th:if=&quot;${errores != null}&quot; th:text=&quot;${errores}&quot; style=&quot;color:red&quot;&gt;&lt;/p&gt;
+
+    &lt;label for=&quot;signo&quot;&gt;Signo:&lt;/label&gt;
+    &lt;select id=&quot;signo&quot; th:field=&quot;*{signo}&quot;&gt;
+        &lt;option th:each=&quot;s, i : ${signos}&quot;
+                th:value=&quot;${i.index}&quot;
+                th:text=&quot;${s}&quot;&gt;&lt;/option&gt;
+    &lt;/select&gt;
+
+    &lt;button type=&quot;submit&quot;&gt;Siguiente&lt;/button&gt;
+&lt;/form&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre>
+<h3 id="etapa3html"><code>etapa3.html</code></h3>
+<pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html xmlns:th=&quot;http://www.thymeleaf.org&quot;&gt;
+&lt;head&gt;&lt;meta charset=&quot;UTF-8&quot;&gt;&lt;title&gt;Quiz — paso 3&lt;/title&gt;&lt;/head&gt;
+&lt;body&gt;
+&lt;h1&gt;Paso 3: tus aficiones&lt;/h1&gt;
+
+&lt;form method=&quot;post&quot; th:action=&quot;@{/}&quot; th:object=&quot;${quizz}&quot;&gt;
+    &lt;p th:if=&quot;${errores != null}&quot; th:text=&quot;${errores}&quot; style=&quot;color:red&quot;&gt;&lt;/p&gt;
+
+    &lt;label th:each=&quot;a : ${aficciones}&quot;&gt;
+        &lt;input type=&quot;checkbox&quot; th:field=&quot;*{aficciones}&quot; th:value=&quot;${a}&quot;&gt;
+        &lt;span th:text=&quot;${a}&quot;&gt;&lt;/span&gt;
+    &lt;/label&gt;
+
+    &lt;button type=&quot;submit&quot;&gt;Siguiente&lt;/button&gt;
+&lt;/form&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre>
+<h3 id="etapa4html-resultadohtml"><code>etapa4.html</code> / <code>resultado.html</code></h3>
+<pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html xmlns:th=&quot;http://www.thymeleaf.org&quot;&gt;
+&lt;head&gt;&lt;meta charset=&quot;UTF-8&quot;&gt;&lt;title&gt;Quiz — resultado&lt;/title&gt;&lt;/head&gt;
+&lt;body&gt;
+&lt;h1&gt;Resultado&lt;/h1&gt;
+
+&lt;ul&gt;
+    &lt;li th:each=&quot;r : ${respuestas}&quot; th:text=&quot;${r}&quot;&gt;&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;a th:href=&quot;@{/}&quot;&gt;Volver a empezar&lt;/a&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre>
+<h2 id="47-errores-tipicos-del-quiz">4.7. Errores típicos del quiz</h2>
+<table>
+<thead>
+<tr>
+<th>Síntoma</th>
+<th>Causa</th>
+<th>Solución</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>numEtapa</code> es <code>null</code></td>
+<td>No se inicializó en el GET</td>
+<td><code>q.setNumEtapa(1)</code></td>
+</tr>
+<tr>
+<td>La sesión recuerda el quiz anterior</td>
+<td>No se reinicia al empezar</td>
+<td>Nuevo objeto en el GET, <code>invalidate()</code> o <code>setComplete()</code></td>
+</tr>
+<tr>
+<td>El nombre no se guarda</td>
+<td>El campo no llega o el <code>name</code> no coincide</td>
+<td>Revisar <code>th:field</code> y el nombre del atributo</td>
+</tr>
+<tr>
+<td>El signo se guarda como texto y falla el índice</td>
+<td><code>signo</code> es <code>String</code> en el modelo</td>
+<td>Usar <code>Integer</code> o <code>Integer.parseInt(...)</code></td>
+</tr>
+<tr>
+<td>Los checkboxes no se marcan al volver con error</td>
+<td>Usas <code>th:name</code> en vez de <code>th:field</code></td>
+<td><code>th:field="*{aficciones}"</code></td>
+</tr>
+<tr>
+<td><code>th:object</code> no encuentra <code>quizz</code></td>
+<td>No está en el <code>Model</code></td>
+<td><code>model.addAttribute("quizz", q)</code></td>
+</tr>
+<tr>
+<td>Se ve la etapa 5</td>
+<td>Refresco del POST final</td>
+<td>PRG + <code>/resultado</code></td>
+</tr>
+<tr>
+<td>Falla solo con otro usuario</td>
+<td>Estado en <code>static</code> o en el controlador</td>
+<td>Estado en sesión</td>
+</tr>
+<tr>
+<td><code>ClassCastException</code></td>
+<td>La clave <code>quizz</code> guarda otro tipo</td>
+<td>No reutilizar la misma clave para tipos distintos</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h1 id="5-escenario-b-login-logout-y-zonas-privadas">5. Escenario B — Login, logout y zonas privadas</h1>
+<h2 id="51-modelo-usuario">5.1. Modelo <code>Usuario</code></h2>
+<pre><code class="language-java">public class Usuario {
+    private String nombre;
+    private String password;
+    private String rol;   // opcional: &quot;USER&quot;, &quot;ADMIN&quot;
+
+    public Usuario() {}
+
+    public String getNombre() { return nombre; }
+    public void setNombre(String nombre) { this.nombre = nombre; }
+
+    public String getPassword() { return password; }
+    public void setPassword(String password) { this.password = password; }
+
+    public String getRol() { return rol; }
+    public void setRol(String rol) { this.rol = rol; }
+}
+</code></pre>
+<blockquote>
+<p><strong>Importante:</strong> en sesión guarda el usuario <strong>sin la contraseña</strong>. En el examen, si quieres simplificar, guarda solo el nombre o un objeto con nombre/rol y deja <code>password</code> a <code>null</code>.</p>
+</blockquote>
+<h2 id="52-version-1-httpsession-manual">5.2. Versión 1 — <code>HttpSession</code> manual</h2>
+<pre><code class="language-java">import jakarta.servlet.http.HttpSession;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.Map;
+
+@Controller
+public class AuthController1 {
+
+    private static final Map&lt;String, String&gt; USUARIOS = Map.of(
+        &quot;admin&quot;, &quot;admin&quot;,
+        &quot;user&quot;, &quot;user&quot;
+    );
+
+    private boolean estaAutenticado(HttpSession session) {
+        return session.getAttribute(&quot;usuario&quot;) != null;
+    }
+
+    @GetMapping(&quot;/login&quot;)
+    public String loginForm(Model model) {
+        model.addAttribute(&quot;usuario&quot;, new Usuario());
+        return &quot;login&quot;;
+    }
+
+    @PostMapping(&quot;/login&quot;)
+    public String login(@ModelAttribute(&quot;usuario&quot;) Usuario form,
+                        HttpSession session, Model model) {
+        if (form.getNombre() == null || form.getPassword() == null) {
+            model.addAttribute(&quot;error&quot;, &quot;Usuario o contraseña incorrectos&quot;);
+            return &quot;login&quot;;
+        }
+        String pass = USUARIOS.get(form.getNombre());
+        if (pass != null &amp;&amp; pass.equals(form.getPassword())) {
+            Usuario enSesion = new Usuario();
+            enSesion.setNombre(form.getNombre());
+            enSesion.setRol(&quot;ADMIN&quot;.equals(form.getNombre()) ? &quot;ADMIN&quot; : &quot;USER&quot;);
+            session.setAttribute(&quot;usuario&quot;, enSesion);
+            return &quot;redirect:/&quot;;
+        }
+        model.addAttribute(&quot;error&quot;, &quot;Usuario o contraseña incorrectos&quot;);
+        return &quot;login&quot;;
+    }
+
+    @GetMapping(&quot;/&quot;)
+    public String index(HttpSession session, Model model) {
+        if (!estaAutenticado(session)) {
+            return &quot;redirect:/login&quot;;
+        }
+        model.addAttribute(&quot;usuario&quot;, session.getAttribute(&quot;usuario&quot;));
+        return &quot;index&quot;;
+    }
+
+    @GetMapping(&quot;/pagina1&quot;)
+    public String pagina1(HttpSession session) {
+        if (!estaAutenticado(session)) {
+            return &quot;redirect:/login&quot;;
+        }
+        return &quot;pagina1&quot;;
+    }
+
+    @GetMapping(&quot;/pagina2&quot;)
+    public String pagina2(HttpSession session) {
+        if (!estaAutenticado(session)) {
+            return &quot;redirect:/login&quot;;
+        }
+        return &quot;pagina2&quot;;
+    }
+
+    @GetMapping(&quot;/logout&quot;)
+    public String logout(HttpSession session) {
+        session.invalidate();
+        return &quot;redirect:/login&quot;;
+    }
+}
+</code></pre>
+<p><strong>Puntos clave:</strong></p>
+<ul>
+<li>El login correcto guarda el usuario en sesión y <strong>redirige</strong> (PRG).</li>
+<li>Las rutas privadas comprueban <code>session.getAttribute("usuario")</code>.</li>
+<li>El logout invalida toda la sesión.</li>
+<li>Si quieres que <code>/login</code> redirija al inicio cuando ya estás logueado, compruébalo en el GET.</li>
+</ul>
+<h2 id="53-version-2-sessionattributes">5.3. Versión 2 — <code>@SessionAttributes</code></h2>
+<pre><code class="language-java">import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.support.SessionStatus;
+
+import java.util.Map;
+
+@Controller
+@SessionAttributes(&quot;usuarioAutenticado&quot;)
+public class AuthController2 {
+
+    private static final Map&lt;String, String&gt; USUARIOS = Map.of(
+        &quot;admin&quot;, &quot;admin&quot;,
+        &quot;user&quot;, &quot;user&quot;
+    );
+
+    @GetMapping(&quot;/login&quot;)
+    public String loginForm(Model model) {
+        model.addAttribute(&quot;usuario&quot;, new Usuario());
+        return &quot;login&quot;;
+    }
+
+    @PostMapping(&quot;/login&quot;)
+    public String login(@ModelAttribute(&quot;usuario&quot;) Usuario form, Model model) {
+        if (form.getNombre() == null || form.getPassword() == null) {
+            model.addAttribute(&quot;error&quot;, &quot;Usuario o contraseña incorrectos&quot;);
+            return &quot;login&quot;;
+        }
+        String pass = USUARIOS.get(form.getNombre());
+        if (pass != null &amp;&amp; pass.equals(form.getPassword())) {
+            Usuario enSesion = new Usuario();
+            enSesion.setNombre(form.getNombre());
+            enSesion.setRol(&quot;ADMIN&quot;.equals(form.getNombre()) ? &quot;ADMIN&quot; : &quot;USER&quot;);
+            model.addAttribute(&quot;usuarioAutenticado&quot;, enSesion); // se guarda en sesión
+            return &quot;redirect:/&quot;;
+        }
+        model.addAttribute(&quot;error&quot;, &quot;Usuario o contraseña incorrectos&quot;);
+        return &quot;login&quot;;
+    }
+
+    @GetMapping(&quot;/&quot;)
+    public String index(
+            @SessionAttribute(value = &quot;usuarioAutenticado&quot;, required = false) Usuario usuario,
+            Model model) {
+        if (usuario == null) {
+            return &quot;redirect:/login&quot;;
+        }
+        model.addAttribute(&quot;usuario&quot;, usuario);
+        return &quot;index&quot;;
+    }
+
+    @GetMapping(&quot;/pagina1&quot;)
+    public String pagina1(
+            @SessionAttribute(value = &quot;usuarioAutenticado&quot;, required = false) Usuario usuario) {
+        return usuario == null ? &quot;redirect:/login&quot; : &quot;pagina1&quot;;
+    }
+
+    @GetMapping(&quot;/pagina2&quot;)
+    public String pagina2(
+            @SessionAttribute(value = &quot;usuarioAutenticado&quot;, required = false) Usuario usuario) {
+        return usuario == null ? &quot;redirect:/login&quot; : &quot;pagina2&quot;;
+    }
+
+    @GetMapping(&quot;/logout&quot;)
+    public String logout(SessionStatus status) {
+        status.setComplete();
+        return &quot;redirect:/login&quot;;
+    }
+}
+</code></pre>
+<p><strong>Puntos clave:</strong></p>
+<ul>
+<li><code>@SessionAttributes("usuarioAutenticado")</code> a nivel de clase.</li>
+<li><code>model.addAttribute("usuarioAutenticado", enSesion)</code> en el POST correcto.</li>
+<li><code>@SessionAttribute(..., required = false)</code> para leerlo sin excepción.</li>
+<li><code>SessionStatus.setComplete()</code> para borrarlo en el logout.</li>
+<li>La ruta <code>/login</code> <strong>no</strong> debe comprobar <code>@SessionAttribute</code> (o si lo hace, con <code>required=false</code>).</li>
+</ul>
+<h2 id="54-version-3-bean-sessionscope">5.4. Versión 3 — Bean <code>@SessionScope</code></h2>
+<pre><code class="language-java">import org.springframework.stereotype.Component;
+import org.springframework.web.context.annotation.SessionScope;
+
+import java.io.Serializable;
+
+@Component
+@SessionScope
+public class UsuarioSesion implements Serializable {
+    private String nombre;
+    private String rol;
+
+    public boolean estaAutenticado() {
+        return nombre != null;
+    }
+
+    public void limpiar() {
+        this.nombre = null;
+        this.rol = null;
+    }
+
+    public String getNombre() { return nombre; }
+    public void setNombre(String nombre) { this.nombre = nombre; }
+
+    public String getRol() { return rol; }
+    public void setRol(String rol) { this.rol = rol; }
+}
+</code></pre>
+<pre><code class="language-java">import jakarta.servlet.http.HttpSession;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.Map;
+
+@Controller
+public class AuthController3 {
+
+    private static final Map&lt;String, String&gt; USUARIOS = Map.of(
+        &quot;admin&quot;, &quot;admin&quot;,
+        &quot;user&quot;, &quot;user&quot;
+    );
+
+    private final UsuarioSesion usuarioSesion;
+
+    public AuthController3(UsuarioSesion usuarioSesion) {
+        this.usuarioSesion = usuarioSesion;
+    }
+
+    @GetMapping(&quot;/login&quot;)
+    public String loginForm(Model model) {
+        model.addAttribute(&quot;usuario&quot;, new Usuario());
+        return &quot;login&quot;;
+    }
+
+    @PostMapping(&quot;/login&quot;)
+    public String login(@ModelAttribute(&quot;usuario&quot;) Usuario form, Model model) {
+        if (form.getNombre() == null || form.getPassword() == null) {
+            model.addAttribute(&quot;error&quot;, &quot;Usuario o contraseña incorrectos&quot;);
+            return &quot;login&quot;;
+        }
+        String pass = USUARIOS.get(form.getNombre());
+        if (pass != null &amp;&amp; pass.equals(form.getPassword())) {
+            usuarioSesion.setNombre(form.getNombre());
+            usuarioSesion.setRol(&quot;ADMIN&quot;.equals(form.getNombre()) ? &quot;ADMIN&quot; : &quot;USER&quot;);
+            return &quot;redirect:/&quot;;
+        }
+        model.addAttribute(&quot;error&quot;, &quot;Usuario o contraseña incorrectos&quot;);
+        return &quot;login&quot;;
+    }
+
+    @GetMapping(&quot;/&quot;)
+    public String index(Model model) {
+        if (!usuarioSesion.estaAutenticado()) {
+            return &quot;redirect:/login&quot;;
+        }
+        model.addAttribute(&quot;usuario&quot;, usuarioSesion);
+        return &quot;index&quot;;
+    }
+
+    @GetMapping(&quot;/pagina1&quot;)
+    public String pagina1() {
+        return usuarioSesion.estaAutenticado() ? &quot;pagina1&quot; : &quot;redirect:/login&quot;;
+    }
+
+    @GetMapping(&quot;/pagina2&quot;)
+    public String pagina2() {
+        return usuarioSesion.estaAutenticado() ? &quot;pagina2&quot; : &quot;redirect:/login&quot;;
+    }
+
+    @GetMapping(&quot;/logout&quot;)
+    public String logout(HttpSession session) {
+        session.invalidate();   // destruye la sesión y el bean
+        return &quot;redirect:/login&quot;;
+    }
+}
+</code></pre>
+<p><strong>Puntos clave:</strong></p>
+<ul>
+<li>El bean se inyecta y se usa directamente: no hay <code>getAttribute</code>.</li>
+<li><code>estaAutenticado()</code> encapsula la comprobación.</li>
+<li><code>session.invalidate()</code> destruye el bean; la siguiente petición crea uno nuevo.</li>
+<li>Si no quieres invalidar toda la sesión, usa <code>usuarioSesion.limpiar()</code>.</li>
+</ul>
+<hr />
+<h2 id="55-plantillas-de-login-y-zona-privada">5.5. Plantillas de login y zona privada</h2>
+<h3 id="loginhtml"><code>login.html</code></h3>
+<pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html xmlns:th=&quot;http://www.thymeleaf.org&quot;&gt;
+&lt;head&gt;&lt;meta charset=&quot;UTF-8&quot;&gt;&lt;title&gt;Login&lt;/title&gt;&lt;/head&gt;
+&lt;body&gt;
+&lt;h1&gt;Iniciar sesión&lt;/h1&gt;
+
+&lt;form method=&quot;post&quot; th:action=&quot;@{/login}&quot; th:object=&quot;${usuario}&quot;&gt;
+    &lt;p th:if=&quot;${error != null}&quot; th:text=&quot;${error}&quot; style=&quot;color:red&quot;&gt;&lt;/p&gt;
+
+    &lt;label for=&quot;nombre&quot;&gt;Usuario:&lt;/label&gt;
+    &lt;input type=&quot;text&quot; id=&quot;nombre&quot; th:field=&quot;*{nombre}&quot;&gt;&lt;br&gt;
+
+    &lt;label for=&quot;password&quot;&gt;Contraseña:&lt;/label&gt;
+    &lt;input type=&quot;password&quot; id=&quot;password&quot; th:field=&quot;*{password}&quot;&gt;&lt;br&gt;
+
+    &lt;button type=&quot;submit&quot;&gt;Entrar&lt;/button&gt;
+&lt;/form&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre>
+<h3 id="indexhtml"><code>index.html</code></h3>
+<pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html xmlns:th=&quot;http://www.thymeleaf.org&quot;&gt;
+&lt;head&gt;&lt;meta charset=&quot;UTF-8&quot;&gt;&lt;title&gt;Inicio&lt;/title&gt;&lt;/head&gt;
+&lt;body&gt;
+&lt;h1&gt;Bienvenido&lt;/h1&gt;
+
+&lt;p th:if=&quot;${usuario != null}&quot; th:text=&quot;|Hola, ${usuario.nombre}|&quot;&gt;&lt;/p&gt;
+&lt;p th:if=&quot;${usuario != null and usuario.rol == 'ADMIN'}&quot;
+   th:text=&quot;|Eres administrador|&quot;&gt;&lt;/p&gt;
+
+&lt;a th:href=&quot;@{/pagina1}&quot;&gt;Ir a página 1&lt;/a&gt;
+&lt;a th:href=&quot;@{/pagina2}&quot;&gt;Ir a página 2&lt;/a&gt;
+&lt;a th:href=&quot;@{/logout}&quot;&gt;Cerrar sesión&lt;/a&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre>
+<h3 id="pagina1html-pagina2html"><code>pagina1.html</code> / <code>pagina2.html</code></h3>
+<pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html xmlns:th=&quot;http://www.thymeleaf.org&quot;&gt;
+&lt;head&gt;&lt;meta charset=&quot;UTF-8&quot;&gt;&lt;title&gt;Página privada&lt;/title&gt;&lt;/head&gt;
+&lt;body&gt;
+&lt;h1&gt;Zona privada&lt;/h1&gt;
+&lt;a th:href=&quot;@{/}&quot;&gt;Inicio&lt;/a&gt;
+&lt;a th:href=&quot;@{/logout}&quot;&gt;Cerrar sesión&lt;/a&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre>
+<blockquote>
+<p>En los ejemplos el logout es un enlace GET para que sea simple. En una aplicación real con Spring Security, cambia el enlace por un formulario <code>POST</code> y el controlador a <code>@PostMapping("/logout")</code> para evitar que un enlace externo cierre la sesión.</p>
+</blockquote>
+<h2 id="56-proteger-muchas-rutas-sin-repetir-codigo">5.6. Proteger muchas rutas sin repetir código</h2>
+<h3 id="opcion-a-metodo-auxiliar-la-mas-simple">Opción A: método auxiliar (la más simple)</h3>
+<pre><code class="language-java">private boolean noLogueado(HttpSession session) {
+    return session.getAttribute(&quot;usuario&quot;) == null;
+}
+
+@GetMapping(&quot;/pagina1&quot;)
+public String pagina1(HttpSession session) {
+    if (noLogueado(session)) return &quot;redirect:/login&quot;;
+    return &quot;pagina1&quot;;
+}
+</code></pre>
+<h3 id="opcion-b-interceptor-si-hay-muchas-rutas">Opción B: interceptor (si hay muchas rutas)</h3>
+<pre><code class="language-java">import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
+import org.springframework.stereotype.Component;
+import org.springframework.web.servlet.HandlerInterceptor;
+
+@Component
+public class LoginInterceptor implements HandlerInterceptor {
+    @Override
+    public boolean preHandle(HttpServletRequest request,
+                             HttpServletResponse response,
+                             Object handler) throws Exception {
+        HttpSession session = request.getSession(false);
+        if (session == null || session.getAttribute(&quot;usuario&quot;) == null) {
+            response.sendRedirect(request.getContextPath() + &quot;/login&quot;);
+            return false;
+        }
+        return true;
+    }
+}
+</code></pre>
+<pre><code class="language-java">import org.springframework.context.annotation.Configuration;
+import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+
+@Configuration
+public class WebConfig implements WebMvcConfigurer {
+
+    private final LoginInterceptor loginInterceptor;
+
+    public WebConfig(LoginInterceptor loginInterceptor) {
+        this.loginInterceptor = loginInterceptor;
+    }
+
+    @Override
+    public void addInterceptors(InterceptorRegistry registry) {
+        registry.addInterceptor(loginInterceptor)
+                .addPathPatterns(&quot;/**&quot;)
+                .excludePathPatterns(&quot;/login&quot;, &quot;/css/**&quot;, &quot;/js/**&quot;, &quot;/error&quot;);
+    }
+}
+</code></pre>
+<blockquote>
+<p><strong>Ojo con los métodos 2 y 3:</strong> el interceptor lee <code>HttpSession</code> directamente. Con <code>@SessionAttributes</code>, el atributo <code>"usuario"</code> sí está en <code>HttpSession</code>, así que funciona. Con <code>@SessionScope</code>, el bean <strong>no</strong> está guardado con un nombre legible; inyecta el bean en el interceptor o guarda además un atributo marcador en sesión.</p>
+</blockquote>
+<h2 id="57-roles-solo-si-el-enunciado-los-pide">5.7. Roles (solo si el enunciado los pide)</h2>
+<pre><code class="language-java">@GetMapping(&quot;/admin&quot;)
+public String admin(HttpSession session) {
+    Usuario u = (Usuario) session.getAttribute(&quot;usuario&quot;);
+    if (u == null) {
+        return &quot;redirect:/login&quot;;
+    }
+    if (!&quot;ADMIN&quot;.equals(u.getRol())) {
+        return &quot;redirect:/&quot;;   // o devolver un 403
+    }
+    return &quot;admin&quot;;
+}
+</code></pre>
+<p>En la plantilla:</p>
+<pre><code class="language-html">&lt;a th:if=&quot;${usuario != null and usuario.rol == 'ADMIN'}&quot;
+   th:href=&quot;@{/admin}&quot;&gt;Zona de administración&lt;/a&gt;
+</code></pre>
+<h2 id="58-errores-tipicos-del-login">5.8. Errores típicos del login</h2>
+<table>
+<thead>
+<tr>
+<th>Síntoma</th>
+<th>Causa</th>
+<th>Solución</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bucle infinito a <code>/login</code></td>
+<td><code>/login</code> también está protegida</td>
+<td>Excluir <code>/login</code> del interceptor o no comprobar allí</td>
+</tr>
+<tr>
+<td><code>SessionRequiredException</code></td>
+<td><code>@SessionAttribute</code> sin <code>required=false</code></td>
+<td>Añadirlo</td>
+</tr>
+<tr>
+<td>El login correcto no guarda nada</td>
+<td>Usas <code>@SessionAttributes</code> pero añades el atributo con otro nombre</td>
+<td>Mismo nombre exacto</td>
+</tr>
+<tr>
+<td>Logout no cierra</td>
+<td>Borras una clave y compruebas otra</td>
+<td>Usar la misma clave o <code>invalidate()</code></td>
+</tr>
+<tr>
+<td>La contraseña aparece en sesión</td>
+<td>Guardas el <code>Usuario</code> del formulario tal cual</td>
+<td>Crear un usuario nuevo sin password</td>
+</tr>
+<tr>
+<td><code>@SessionScope</code> no se detecta</td>
+<td>Falta <code>@Component</code> o está fuera del paquete escaneado</td>
+<td>Moverlo al paquete raíz/subpaquete</td>
+</tr>
+<tr>
+<td>Spring pide usuario <code>user</code></td>
+<td>Añadiste Spring Security sin configurar</td>
+<td>Quitar la dependencia o configurarla</td>
+</tr>
+<tr>
+<td><code>/</code> redirige a login estando logueado</td>
+<td>El atributo se guardó en otro nombre</td>
+<td>Revisar nombres</td>
+</tr>
+</tbody>
+</table>
+<h2 id="59-seguridad-que-puedes-mencionar-no-imprescindible">5.9. Seguridad que puedes mencionar (no imprescindible)</h2>
+<ul>
+<li><strong>No guardes contraseñas en texto plano</strong> en una aplicación real: usa <code>BCryptPasswordEncoder</code>. Receta completa en <a href="#511-bcrypt-contrasenas-hasheadas-en-el-login">5.11</a>.</li>
+<li><strong>Session fixation:</strong> tras el login, puedes llamar a <code>request.changeSessionId()</code> para cambiar el id de sesión.</li>
+<li><strong>HttpOnly</strong> en la cookie de sesión: Spring Boot ya la pone <code>HttpOnly</code> por defecto.</li>
+<li><strong>CSRF:</strong> si usas Spring Security, los POST necesitan token. Si no usas Security, no te preocupes en el examen.</li>
+<li><strong>No metas datos sensibles en cookies</strong>: el usuario puede leerlas.</li>
+</ul>
+<h2 id="510-logout-y-reset-en-cada-metodo">5.10. Logout y reset en cada método</h2>
+<table>
+<thead>
+<tr>
+<th>Método</th>
+<th>Logout / empezar de cero</th>
+<th>Qué borra</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>HttpSession</code></td>
+<td><code>session.invalidate()</code></td>
+<td>Toda la sesión</td>
+</tr>
+<tr>
+<td><code>HttpSession</code> (solo estado)</td>
+<td><code>session.removeAttribute("quizz")</code></td>
+<td>Solo ese atributo</td>
+</tr>
+<tr>
+<td><code>@SessionAttributes</code></td>
+<td><code>SessionStatus.setComplete()</code></td>
+<td>Atributos gestionados por ese controlador</td>
+</tr>
+<tr>
+<td><code>@SessionAttributes</code> (todo)</td>
+<td><code>session.invalidate()</code></td>
+<td>Toda la sesión</td>
+</tr>
+<tr>
+<td><code>@SessionScope</code></td>
+<td><code>session.invalidate()</code></td>
+<td>Toda la sesión (y el bean)</td>
+</tr>
+<tr>
+<td><code>@SessionScope</code> (solo estado)</td>
+<td><code>bean.limpiar()</code> / resetear campos</td>
+<td>Solo los campos del bean</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="511-bcrypt-contrasenas-hasheadas-en-el-login">5.11. BCrypt: contraseñas hasheadas en el login</h2>
+<blockquote>
+<p><strong>Idea clave:</strong> BCrypt <strong>no sustituye a la sesión</strong>. BCrypt solo cambia <strong>cómo guardas y verificas la contraseña</strong>. El flujo sigue siendo: registro → guardar <code>hash</code> → login → <code>matches()</code> → guardar el usuario <strong>sin contraseña</strong> en sesión.</p>
+</blockquote>
+<h3 id="5111-que-es-y-por-que-se-usa">5.11.1. Qué es y por qué se usa</h3>
+<ul>
+<li>Un <strong>hash</strong> es una función unidireccional: de la contraseña sale una cadena, pero de la cadena no se puede volver a la contraseña.</li>
+<li>El <strong>salt</strong> es un valor aleatorio que se añade antes de hashear. Hace que dos usuarios con la misma contraseña tengan hashes distintos y evita las tablas precalculadas (rainbow tables).</li>
+<li><strong>BCrypt</strong> es lento a propósito (coste configurable) y guarda el salt <strong>dentro del propio hash</strong>:</li>
+</ul>
+<pre><code class="language-text">$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy
+ │   │  └── salt + hash
+ │   └── coste (10 = 2^10 rondas)
+ └── versión del algoritmo
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Algoritmo</th>
+<th>¿Vale para contraseñas?</th>
+<th>Motivo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MD5 / SHA-1</td>
+<td>❌</td>
+<td>Demasiado rápidos, sin salt</td>
+</tr>
+<tr>
+<td>SHA-256 “a pelo”</td>
+<td>❌</td>
+<td>Rápido y sin KDF; se prueba por fuerza bruta</td>
+</tr>
+<tr>
+<td><strong>BCrypt</strong></td>
+<td>✅</td>
+<td>Lento, con salt, estándar en Spring</td>
+</tr>
+<tr>
+<td>Argon2</td>
+<td>✅</td>
+<td>Moderno, también recomendado</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>En el examen: <strong>nunca</strong> guardes la contraseña en texto plano ni la metas en sesión. Guarda el hash y, en sesión, solo el nombre/rol.</p>
+</blockquote>
+<h3 id="5112-dependencia-dos-caminos-elige-el-a">5.11.2. Dependencia: dos caminos (elige el A)</h3>
+<p><strong>Camino A — solo el módulo de criptografía (recomendado para sesiones manuales):</strong></p>
+<pre><code class="language-groovy">dependencies {
+    // ... tus dependencias actuales
+    implementation 'org.springframework.security:spring-security-crypto'
+}
+</code></pre>
+<ul>
+<li>Aporta <code>BCryptPasswordEncoder</code> y <code>PasswordEncoder</code>.</li>
+<li><strong>No</strong> activa el login automático de Spring Security, ni el usuario <code>user</code>, ni CSRF.</li>
+<li>La versión la gestiona el BOM de Spring Boot: <strong>no pongas versión</strong> salvo que tu profesor lo exija.</li>
+</ul>
+<p><strong>Camino B — starter completo de Spring Security (solo si el enunciado lo pide):</strong></p>
+<pre><code class="language-groovy">implementation 'org.springframework.boot:spring-boot-starter-security'
+</code></pre>
+<blockquote>
+<p>⚠️ <strong>Trampa clásica:</strong> si añades el starter “por si acaso”, Spring Security protege <strong>todas</strong> las rutas, te pide el usuario <code>user</code> con una contraseña generada en consola y activa CSRF en los POST. Tu login manual deja de ejecutarse. Si solo quieres BCrypt, usa el <strong>camino A</strong>.</p>
+</blockquote>
+<h3 id="5113-el-bean-passwordencoder">5.11.3. El bean <code>PasswordEncoder</code></h3>
+<pre><code class="language-java">import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+
+@Configuration
+public class PasswordConfig {
+
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();   // coste 10 por defecto
+    }
+}
+</code></pre>
+<ul>
+<li><code>new BCryptPasswordEncoder(12)</code> = más lento y más seguro; <code>4</code> = mínimo (no usar).</li>
+<li>Inyéctalo por constructor en el controlador: <code>private final PasswordEncoder encoder;</code>.</li>
+<li>También puedes crear <code>new BCryptPasswordEncoder()</code> en el controlador, pero el bean es más limpio y reutilizable.</li>
+</ul>
+<h3 id="5114-registro-login-completos-con-httpsession">5.11.4. Registro + login completos (con <code>HttpSession</code>)</h3>
+<pre><code class="language-java">import jakarta.servlet.http.HttpSession;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.HashMap;
+import java.util.Map;
+
+@Controller
+public class AuthBcryptController {
+
+    private final PasswordEncoder encoder;
+
+    // En el examen vale un Map en memoria; en producción sería una tabla de BD.
+    // OJO: esto es la &quot;base de datos&quot; de usuarios, NO estado de sesión.
+    private final Map&lt;String, String&gt; usuarios = new HashMap&lt;&gt;();
+
+    public AuthBcryptController(PasswordEncoder encoder) {
+        this.encoder = encoder;
+        // Usuario de prueba: admin / admin123
+        usuarios.put(&quot;admin&quot;, encoder.encode(&quot;admin123&quot;));
+    }
+
+    // ---------- REGISTRO ----------
+    @GetMapping(&quot;/registro&quot;)
+    public String registroForm(Model model) {
+        model.addAttribute(&quot;usuario&quot;, new Usuario());
+        return &quot;registro&quot;;
+    }
+
+    @PostMapping(&quot;/registro&quot;)
+    public String registro(@ModelAttribute(&quot;usuario&quot;) Usuario form, Model model) {
+        if (form.getNombre() == null || form.getNombre().isBlank()
+                || form.getPassword() == null || form.getPassword().length() &lt; 4) {
+            model.addAttribute(&quot;error&quot;, &quot;Usuario y contraseña (mínimo 4) obligatorios&quot;);
+            form.setPassword(null);   // no devolver la contraseña a la vista
+            return &quot;registro&quot;;
+        }
+        if (usuarios.containsKey(form.getNombre())) {
+            model.addAttribute(&quot;error&quot;, &quot;Ese usuario ya existe&quot;);
+            form.setPassword(null);
+            return &quot;registro&quot;;
+        }
+
+        // CLAVE: se guarda el HASH, nunca la contraseña
+        usuarios.put(form.getNombre(), encoder.encode(form.getPassword()));
+        return &quot;redirect:/login&quot;;
+    }
+
+    // ---------- LOGIN ----------
+    @GetMapping(&quot;/login&quot;)
+    public String loginForm(Model model) {
+        model.addAttribute(&quot;usuario&quot;, new Usuario());
+        return &quot;login&quot;;
+    }
+
+    @PostMapping(&quot;/login&quot;)
+    public String login(@ModelAttribute(&quot;usuario&quot;) Usuario form,
+                        HttpSession session, Model model) {
+        if (form.getNombre() == null || form.getPassword() == null) {
+            model.addAttribute(&quot;error&quot;, &quot;Usuario o contraseña incorrectos&quot;);
+            return &quot;login&quot;;
+        }
+
+        String hash = usuarios.get(form.getNombre());
+
+        // CLAVE: matches(textoPlano, hashGuardado)  -&gt;  ¡en ese orden!
+        if (hash != null &amp;&amp; encoder.matches(form.getPassword(), hash)) {
+            Usuario enSesion = new Usuario();
+            enSesion.setNombre(form.getNombre());
+            // NO copies la contraseña ni el hash a la sesión
+            session.setAttribute(&quot;usuario&quot;, enSesion);
+            return &quot;redirect:/&quot;;
+        }
+
+        model.addAttribute(&quot;error&quot;, &quot;Usuario o contraseña incorrectos&quot;);
+        form.setPassword(null);
+        return &quot;login&quot;;
+    }
+
+    // ---------- ZONA PRIVADA ----------
+    @GetMapping(&quot;/&quot;)
+    public String index(HttpSession session, Model model) {
+        Usuario u = (Usuario) session.getAttribute(&quot;usuario&quot;);
+        if (u == null) {
+            return &quot;redirect:/login&quot;;
+        }
+        model.addAttribute(&quot;usuario&quot;, u);
+        return &quot;index&quot;;
+    }
+
+    @GetMapping(&quot;/logout&quot;)
+    public String logout(HttpSession session) {
+        session.invalidate();
+        return &quot;redirect:/login&quot;;
+    }
+}
+</code></pre>
+<p><strong>Lo que demuestra este ejemplo (y suele puntuar):</strong></p>
+<ol>
+<li>Al registrarse se llama a <code>encoder.encode(...)</code> <strong>una sola vez</strong>.</li>
+<li>Al hacer login se llama a <code>encoder.matches(...)</code>, <strong>nunca</strong> a <code>equals</code> ni a <code>encode</code>.</li>
+<li>En sesión se guarda un <code>Usuario</code> <strong>sin contraseña</strong>.</li>
+<li>El mensaje de error es el mismo para usuario inexistente y contraseña mala (no revela qué falló).</li>
+<li><code>form.setPassword(null)</code> evita que Thymeleaf vuelva a pintar la contraseña tras un error.</li>
+</ol>
+<h3 id="5115-plantillas">5.11.5. Plantillas</h3>
+<p><code>registro.html</code>:</p>
+<pre><code class="language-html">&lt;form method=&quot;post&quot; th:action=&quot;@{/registro}&quot; th:object=&quot;${usuario}&quot;&gt;
+    &lt;p th:if=&quot;${error != null}&quot; th:text=&quot;${error}&quot; style=&quot;color:red&quot;&gt;&lt;/p&gt;
+
+    &lt;label for=&quot;nombre&quot;&gt;Usuario:&lt;/label&gt;
+    &lt;input type=&quot;text&quot; id=&quot;nombre&quot; th:field=&quot;*{nombre}&quot; autocomplete=&quot;username&quot;&gt;
+
+    &lt;label for=&quot;password&quot;&gt;Contraseña:&lt;/label&gt;
+    &lt;input type=&quot;password&quot; id=&quot;password&quot; th:field=&quot;*{password}&quot;
+           autocomplete=&quot;new-password&quot;&gt;
+
+    &lt;button type=&quot;submit&quot;&gt;Crear cuenta&lt;/button&gt;
+&lt;/form&gt;
+
+&lt;a th:href=&quot;@{/login}&quot;&gt;Ya tengo cuenta&lt;/a&gt;
+</code></pre>
+<p><code>login.html</code> es igual, cambiando <code>th:action="@{/login}"</code>, el botón y <code>autocomplete="current-password"</code>.</p>
+<blockquote>
+<p><strong>No pongas la contraseña en un campo <code>text</code></strong> ni la muestres en la página de resultado. Si usas <code>th:field</code> con la contraseña y no la limpias en el controlador, tras un error se vuelve a rellenar: por eso <code>form.setPassword(null)</code>.</p>
+</blockquote>
+<h3 id="5116-como-adaptarlo-a-sessionattributes-y-a-sessionscope">5.11.6. Cómo adaptarlo a <code>@SessionAttributes</code> y a <code>@SessionScope</code></h3>
+<p>La parte de BCrypt <strong>no cambia</strong>: cambia solo dónde guardas al usuario autenticado.</p>
+<h4 id="con-sessionattributes">Con <code>@SessionAttributes</code></h4>
+<pre><code class="language-java">import org.springframework.web.bind.support.SessionStatus;
+import org.springframework.web.bind.annotation.SessionAttribute;
+
+@Controller
+@SessionAttributes(&quot;usuarioAutenticado&quot;)
+public class AuthBcryptController2 {
+
+    private final PasswordEncoder encoder;
+    private final Map&lt;String, String&gt; usuarios = new HashMap&lt;&gt;();
+
+    public AuthBcryptController2(PasswordEncoder encoder) {
+        this.encoder = encoder;
+        usuarios.put(&quot;admin&quot;, encoder.encode(&quot;admin123&quot;));
+    }
+
+    @GetMapping(&quot;/login&quot;)
+    public String loginForm(Model model) {
+        model.addAttribute(&quot;form&quot;, new Usuario());   // nombre DISTINTO al de sesión
+        return &quot;login&quot;;
+    }
+
+    @PostMapping(&quot;/login&quot;)
+    public String login(@ModelAttribute(&quot;form&quot;) Usuario form, Model model) {
+        String hash = form.getNombre() == null ? null : usuarios.get(form.getNombre());
+
+        if (form.getPassword() != null &amp;&amp; hash != null
+                &amp;&amp; encoder.matches(form.getPassword(), hash)) {
+            Usuario enSesion = new Usuario();
+            enSesion.setNombre(form.getNombre());
+            model.addAttribute(&quot;usuarioAutenticado&quot;, enSesion); // se guarda en sesión
+            return &quot;redirect:/&quot;;
+        }
+
+        model.addAttribute(&quot;error&quot;, &quot;Usuario o contraseña incorrectos&quot;);
+        return &quot;login&quot;;
+    }
+
+    @GetMapping(&quot;/&quot;)
+    public String index(
+            @SessionAttribute(value = &quot;usuarioAutenticado&quot;, required = false) Usuario u,
+            Model model) {
+        if (u == null) {
+            return &quot;redirect:/login&quot;;
+        }
+        model.addAttribute(&quot;usuario&quot;, u);
+        return &quot;index&quot;;
+    }
+
+    @GetMapping(&quot;/logout&quot;)
+    public String logout(SessionStatus status) {
+        status.setComplete();   // borra usuarioAutenticado
+        return &quot;redirect:/login&quot;;
+    }
+}
+</code></pre>
+<p>En la plantilla, el formulario usa <code>th:object="${form}"</code> (no <code>${usuario}</code>).</p>
+<blockquote>
+<p>⚠️ <strong>Trampa real (aparece en <code>PROYECTOS/seguridad</code>):</strong> si el formulario se llama <code>usuario</code> y además declaras <code>@SessionAttributes("usuario")</code>, al hacer <code>model.addAttribute("usuario", new Usuario())</code> en el GET de login Spring guarda un <strong><code>Usuario</code> vacío</strong> en la sesión. Entonces <code>session.getAttribute("usuario") != null</code> es cierto <strong>sin haber hecho login</strong> y las rutas privadas dejan pasar. Solución: usa nombres distintos (<code>form</code> para el formulario, <code>usuarioAutenticado</code> para la sesión) o no declares el formulario en <code>@SessionAttributes</code>.</p>
+</blockquote>
+<h4 id="con-bean-sessionscope">Con bean <code>@SessionScope</code></h4>
+<pre><code class="language-java">import org.springframework.stereotype.Component;
+import org.springframework.web.context.annotation.SessionScope;
+import java.io.Serializable;
+
+@Component
+@SessionScope
+public class UsuarioSesion implements Serializable {
+    private String nombre;
+    private String rol;
+
+    public boolean estaAutenticado() { return nombre != null; }
+
+    public void limpiar() {
+        this.nombre = null;
+        this.rol = null;
+    }
+
+    public String getNombre() { return nombre; }
+    public void setNombre(String nombre) { this.nombre = nombre; }
+
+    public String getRol() { return rol; }
+    public void setRol(String rol) { this.rol = rol; }
+}
+</code></pre>
+<pre><code class="language-java">@Controller
+public class AuthBcryptController3 {
+
+    private final PasswordEncoder encoder;
+    private final Map&lt;String, String&gt; usuarios = new HashMap&lt;&gt;();
+    private final UsuarioSesion usuarioSesion;
+
+    public AuthBcryptController3(PasswordEncoder encoder, UsuarioSesion usuarioSesion) {
+        this.encoder = encoder;
+        this.usuarioSesion = usuarioSesion;
+        usuarios.put(&quot;admin&quot;, encoder.encode(&quot;admin123&quot;));
+    }
+
+    @PostMapping(&quot;/login&quot;)
+    public String login(@ModelAttribute(&quot;usuario&quot;) Usuario form, Model model) {
+        String hash = usuarios.get(form.getNombre());
+
+        if (form.getPassword() != null &amp;&amp; hash != null
+                &amp;&amp; encoder.matches(form.getPassword(), hash)) {
+            usuarioSesion.setNombre(form.getNombre());
+            usuarioSesion.setRol(&quot;ADMIN&quot;.equals(form.getNombre()) ? &quot;ADMIN&quot; : &quot;USER&quot;);
+            return &quot;redirect:/&quot;;
+        }
+
+        model.addAttribute(&quot;error&quot;, &quot;Usuario o contraseña incorrectos&quot;);
+        return &quot;login&quot;;
+    }
+
+    @GetMapping(&quot;/&quot;)
+    public String index(Model model) {
+        if (!usuarioSesion.estaAutenticado()) {
+            return &quot;redirect:/login&quot;;
+        }
+        model.addAttribute(&quot;usuario&quot;, usuarioSesion);
+        return &quot;index&quot;;
+    }
+
+    @GetMapping(&quot;/logout&quot;)
+    public String logout(HttpSession session) {
+        session.invalidate();   // destruye la sesión y el bean
+        return &quot;redirect:/login&quot;;
+    }
+}
+</code></pre>
+<h3 id="5117-trampas-de-examen-bcrypt">5.11.7. Trampas de examen (BCrypt)</h3>
+<table>
+<thead>
+<tr>
+<th>Síntoma</th>
+<th>Causa</th>
+<th>Solución</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>matches()</code> siempre <code>false</code></td>
+<td>Argumentos invertidos: <code>matches(hash, raw)</code></td>
+<td>Es <code>matches(contraseñaEscrita, hashGuardado)</code></td>
+</tr>
+<tr>
+<td><code>encode(x).equals(hash)</code> siempre <code>false</code></td>
+<td>Cada <code>encode</code> genera un salt distinto</td>
+<td>Comparar con <code>matches()</code>, nunca con <code>equals</code></td>
+</tr>
+<tr>
+<td>El usuario ya no entra tras cambiar el código</td>
+<td>Llamaste a <code>encode</code> en el login y guardaste otro hash</td>
+<td><code>encode</code> solo en registro/cambio de contraseña</td>
+</tr>
+<tr>
+<td><code>IllegalArgumentException: rawPassword cannot be null</code></td>
+<td>La contraseña llegó <code>null</code></td>
+<td>Comprueba <code>getPassword() != null</code> antes de <code>matches</code></td>
+</tr>
+<tr>
+<td>Pide el usuario <code>user</code> y no ejecuta tu login</td>
+<td>Añadiste <code>spring-boot-starter-security</code></td>
+<td>Quita el starter o configura <code>SecurityFilterChain</code></td>
+</tr>
+<tr>
+<td>403/401 en los POST</td>
+<td>CSRF o filtros del starter</td>
+<td>Quita el starter; si es obligatorio, desactiva CSRF solo si el examen lo permite</td>
+</tr>
+<tr>
+<td>Entra sin login con <code>@SessionAttributes</code></td>
+<td>El formulario vacío se guardó en sesión con el mismo nombre</td>
+<td>Nombres distintos (<code>form</code> / <code>usuarioAutenticado</code>)</td>
+</tr>
+<tr>
+<td><code>matches</code> falla con un hash <code>{bcrypt}$2a$...</code></td>
+<td>Prefijo de <code>DelegatingPasswordEncoder</code></td>
+<td>Quita el prefijo o usa <code>DelegatingPasswordEncoder</code></td>
+</tr>
+<tr>
+<td>Contraseñas muy largas fallan o se ignoran</td>
+<td>BCrypt solo usa los primeros 72 bytes</td>
+<td>Limita la longitud en el registro (p. ej. 4–64)</td>
+</tr>
+<tr>
+<td>El login tarda ~100 ms</td>
+<td>Es normal: BCrypt es lento a propósito</td>
+<td>No lo llames en bucles ni por cada petición</td>
+</tr>
+<tr>
+<td>La contraseña aparece en la página</td>
+<td><code>th:field</code> la repinta tras el error</td>
+<td><code>form.setPassword(null)</code> antes de volver a la vista</td>
+</tr>
+<tr>
+<td>El hash o la contraseña están en sesión</td>
+<td>Copiaste el <code>Usuario</code> del formulario</td>
+<td>Guarda solo nombre/rol</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Las 4 reglas que no puedes romper:</strong></p>
+<ol>
+<li><code>encode</code> <strong>solo</strong> al registrar o cambiar contraseña.</li>
+<li><code>matches</code> <strong>siempre</strong> para comprobar.</li>
+<li>La contraseña <strong>nunca</strong> se guarda en claro ni se mete en sesión.</li>
+<li><code>encode</code> no se compara con <code>equals</code>: usa <code>matches</code>.</li>
+</ol>
+<h3 id="5118-como-probarlo-en-30-segundos">5.11.8. Cómo probarlo en 30 segundos</h3>
+<p>Sin levantar el navegador, un test mínimo:</p>
+<pre><code class="language-java">import org.junit.jupiter.api.Test;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class BcryptTest {
+
+    @Test
+    void hashYVerificacion() {
+        PasswordEncoder encoder = new BCryptPasswordEncoder();
+
+        String hash = encoder.encode(&quot;1234&quot;);
+
+        assertNotEquals(&quot;1234&quot;, hash);                  // no está en claro
+        assertTrue(encoder.matches(&quot;1234&quot;, hash));      // coincide
+        assertFalse(encoder.matches(&quot;12345&quot;, hash));    // no coincide
+        assertNotEquals(hash, encoder.encode(&quot;1234&quot;));  // salt aleatorio
+    }
+}
+</code></pre>
+<p>Si no hay tests, imprime el hash <strong>una vez</strong> al arrancar (<code>System.out.println(encoder.encode("admin123"))</code>), cópialo y verifica que empieza por <code>$2a$10$</code>.</p>
+<h3 id="5119-si-el-examen-ya-trae-bcrypt-o-si-prohibe-spring-security">5.11.9. Si el examen ya trae BCrypt o si prohíbe Spring Security</h3>
+<p><strong>Pistas de que el proyecto ya trae BCrypt:</strong></p>
+<ul>
+<li><code>build.gradle</code> con <code>spring-security-crypto</code> o <code>spring-boot-starter-security</code>.</li>
+<li>Un <code>@Bean PasswordEncoder</code> o <code>new BCryptPasswordEncoder()</code> en algún sitio.</li>
+<li>Hashes con pinta <code>$2a$10$...</code> en un <code>Map</code>, en <code>application.properties</code> o en la BD.</li>
+<li>Un <code>UserDetailsService</code> o <code>InMemoryUserDetailsManager</code>.</li>
+</ul>
+<p>En ese caso <strong>no montes otro login</strong>: usa el <code>PasswordEncoder</code> que ya existe y llama a <code>matches(...)</code> en tu controlador de sesión.</p>
+<p><strong>Si el enunciado prohíbe Spring Security</strong>, puedes usar jBCrypt (no es Spring):</p>
+<pre><code class="language-groovy">implementation 'org.mindrot:jbcrypt:0.4'
+</code></pre>
+<pre><code class="language-java">import org.mindrot.jbcrypt.BCrypt;
+
+String hash = BCrypt.hashpw(&quot;1234&quot;, BCrypt.gensalt());      // al registrar
+boolean ok = BCrypt.checkpw(&quot;1234&quot;, hash);                  // al login
+// BCrypt.gensalt(12) para más coste
+</code></pre>
+<p><strong>Si el proyecto usa <code>{bcrypt}</code> en los hashes</strong>, está usando <code>DelegatingPasswordEncoder</code>:</p>
+<pre><code class="language-java">import org.springframework.security.crypto.factory.PasswordEncoderFactories;
+import org.springframework.security.crypto.password.PasswordEncoder;
+
+PasswordEncoder encoder = PasswordEncoderFactories.createDelegatingPasswordEncoder();
+// guarda &quot;{bcrypt}$2a$...&quot; y matches() entiende el prefijo
+</code></pre>
+<blockquote>
+<p><strong>Frase para el examen:</strong> BCrypt resuelve “no guardar contraseñas en claro”; la sesión resuelve “recordar quién eres”. Son dos capas distintas y se usan juntas: <code>encode</code> al registrar, <code>matches</code> al entrar, y a la sesión solo el nombre/rol.</p>
+</blockquote>
+<hr />
+<h1 id="6-escenario-c-carrito-de-la-compra">6. Escenario C — Carrito de la compra</h1>
+<h2 id="61-modelo-producto">6.1. Modelo <code>Producto</code></h2>
+<pre><code class="language-java">public class Producto {
+    private Long id;
+    private String nombre;
+    private double precio;
+
+    public Producto() {}
+
+    public Producto(Long id, String nombre, double precio) {
+        this.id = id;
+        this.nombre = nombre;
+        this.precio = precio;
+    }
+
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
+
+    public String getNombre() { return nombre; }
+    public void setNombre(String nombre) { this.nombre = nombre; }
+
+    public double getPrecio() { return precio; }
+    public void setPrecio(double precio) { this.precio = precio; }
+}
+</code></pre>
+<h2 id="62-controlador-con-map-en-sesion">6.2. Controlador con <code>Map</code> en sesión</h2>
+<pre><code class="language-java">import jakarta.servlet.http.HttpSession;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.*;
+
+@Controller
+@RequestMapping(&quot;/tienda&quot;)
+public class TiendaController {
+
+    private static final List&lt;Producto&gt; CATALOGO = List.of(
+        new Producto(1L, &quot;Portátil&quot;, 899.99),
+        new Producto(2L, &quot;Ratón&quot;, 25.50),
+        new Producto(3L, &quot;Teclado&quot;, 75.00)
+    );
+
+    @GetMapping(&quot;/productos&quot;)
+    public String productos(Model model) {
+        model.addAttribute(&quot;productos&quot;, CATALOGO);
+        return &quot;productos&quot;;
+    }
+
+    @PostMapping(&quot;/carrito/agregar/{id}&quot;)
+    public String agregar(@PathVariable Long id, HttpSession session) {
+        Map&lt;Long, Integer&gt; carrito = getCarrito(session);
+        carrito.merge(id, 1, Integer::sum);
+        session.setAttribute(&quot;carrito&quot;, carrito);
+        return &quot;redirect:/tienda/carrito&quot;;
+    }
+
+    @PostMapping(&quot;/carrito/quitar/{id}&quot;)
+    public String quitar(@PathVariable Long id, HttpSession session) {
+        Map&lt;Long, Integer&gt; carrito = getCarrito(session);
+        carrito.computeIfPresent(id, (k, cantidad) -&gt; cantidad &gt; 1 ? cantidad - 1 : null);
+        session.setAttribute(&quot;carrito&quot;, carrito);
+        return &quot;redirect:/tienda/carrito&quot;;
+    }
+
+    @GetMapping(&quot;/carrito&quot;)
+    public String verCarrito(HttpSession session, Model model) {
+        Map&lt;Long, Integer&gt; carrito = getCarrito(session);
+        List&lt;LineaCarrito&gt; lineas = new ArrayList&lt;&gt;();
+
+        for (Map.Entry&lt;Long, Integer&gt; e : carrito.entrySet()) {
+            Producto p = buscar(e.getKey());
+            if (p != null) {
+                lineas.add(new LineaCarrito(p, e.getValue()));
+            }
+        }
+
+        double total = lineas.stream().mapToDouble(LineaCarrito::getSubtotal).sum();
+        model.addAttribute(&quot;lineas&quot;, lineas);
+        model.addAttribute(&quot;total&quot;, total);
+        return &quot;carrito&quot;;
+    }
+
+    @PostMapping(&quot;/carrito/vaciar&quot;)
+    public String vaciar(HttpSession session) {
+        session.removeAttribute(&quot;carrito&quot;);
+        return &quot;redirect:/tienda/carrito&quot;;
+    }
+
+    private Producto buscar(Long id) {
+        return CATALOGO.stream()
+                .filter(p -&gt; p.getId().equals(id))
+                .findFirst()
+                .orElse(null);
+    }
+
+    @SuppressWarnings(&quot;unchecked&quot;)
+    private Map&lt;Long, Integer&gt; getCarrito(HttpSession session) {
+        Map&lt;Long, Integer&gt; carrito =
+                (Map&lt;Long, Integer&gt;) session.getAttribute(&quot;carrito&quot;);
+        if (carrito == null) {
+            carrito = new LinkedHashMap&lt;&gt;();
+            session.setAttribute(&quot;carrito&quot;, carrito);
+        }
+        return carrito;
+    }
+}
+</code></pre>
+<h3 id="lineacarrito"><code>LineaCarrito</code></h3>
+<pre><code class="language-java">public class LineaCarrito {
+    private Producto producto;
+    private int cantidad;
+
+    public LineaCarrito(Producto producto, int cantidad) {
+        this.producto = producto;
+        this.cantidad = cantidad;
+    }
+
+    public Producto getProducto() { return producto; }
+    public int getCantidad() { return cantidad; }
+    public double getSubtotal() { return producto.getPrecio() * cantidad; }
+}
+</code></pre>
+<h2 id="63-plantillas-del-carrito">6.3. Plantillas del carrito</h2>
+<h3 id="productoshtml"><code>productos.html</code></h3>
+<pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html xmlns:th=&quot;http://www.thymeleaf.org&quot;&gt;
+&lt;head&gt;&lt;meta charset=&quot;UTF-8&quot;&gt;&lt;title&gt;Tienda&lt;/title&gt;&lt;/head&gt;
+&lt;body&gt;
+&lt;h1&gt;Productos&lt;/h1&gt;
+
+&lt;table&gt;
+    &lt;tr&gt;
+        &lt;th&gt;Nombre&lt;/th&gt;
+        &lt;th&gt;Precio&lt;/th&gt;
+        &lt;th&gt;&lt;/th&gt;
+    &lt;/tr&gt;
+    &lt;tr th:each=&quot;p : ${productos}&quot;&gt;
+        &lt;td th:text=&quot;${p.nombre}&quot;&gt;&lt;/td&gt;
+        &lt;td th:text=&quot;${p.precio}&quot;&gt;&lt;/td&gt;
+        &lt;td&gt;
+            &lt;form method=&quot;post&quot; th:action=&quot;@{/tienda/carrito/agregar/{id}(id=${p.id})}&quot;&gt;
+                &lt;button type=&quot;submit&quot;&gt;Añadir&lt;/button&gt;
+            &lt;/form&gt;
+        &lt;/td&gt;
+    &lt;/tr&gt;
+&lt;/table&gt;
+
+&lt;a th:href=&quot;@{/tienda/carrito}&quot;&gt;Ver carrito&lt;/a&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre>
+<h3 id="carritohtml"><code>carrito.html</code></h3>
+<pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html xmlns:th=&quot;http://www.thymeleaf.org&quot;&gt;
+&lt;head&gt;&lt;meta charset=&quot;UTF-8&quot;&gt;&lt;title&gt;Carrito&lt;/title&gt;&lt;/head&gt;
+&lt;body&gt;
+&lt;h1&gt;Tu carrito&lt;/h1&gt;
+
+&lt;p th:if=&quot;${#lists.isEmpty(lineas)}&quot;&gt;El carrito está vacío.&lt;/p&gt;
+
+&lt;table th:if=&quot;${not #lists.isEmpty(lineas)}&quot;&gt;
+    &lt;tr&gt;
+        &lt;th&gt;Producto&lt;/th&gt;
+        &lt;th&gt;Cantidad&lt;/th&gt;
+        &lt;th&gt;Subtotal&lt;/th&gt;
+        &lt;th&gt;&lt;/th&gt;
+    &lt;/tr&gt;
+    &lt;tr th:each=&quot;linea : ${lineas}&quot;&gt;
+        &lt;td th:text=&quot;${linea.producto.nombre}&quot;&gt;&lt;/td&gt;
+        &lt;td th:text=&quot;${linea.cantidad}&quot;&gt;&lt;/td&gt;
+        &lt;td th:text=&quot;${linea.subtotal}&quot;&gt;&lt;/td&gt;
+        &lt;td&gt;
+            &lt;form method=&quot;post&quot;
+                  th:action=&quot;@{/tienda/carrito/quitar/{id}(id=${linea.producto.id})}&quot;&gt;
+                &lt;button type=&quot;submit&quot;&gt;Quitar uno&lt;/button&gt;
+            &lt;/form&gt;
+        &lt;/td&gt;
+    &lt;/tr&gt;
+&lt;/table&gt;
+
+&lt;p th:if=&quot;${not #lists.isEmpty(lineas)}&quot;&gt;
+    Total: &lt;strong th:text=&quot;${total}&quot;&gt;&lt;/strong&gt;
+&lt;/p&gt;
+
+&lt;form method=&quot;post&quot; th:action=&quot;@{/tienda/carrito/vaciar}&quot;&gt;
+    &lt;button type=&quot;submit&quot;&gt;Vaciar carrito&lt;/button&gt;
+&lt;/form&gt;
+
+&lt;a th:href=&quot;@{/tienda/productos}&quot;&gt;Seguir comprando&lt;/a&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre>
+<h2 id="64-errores-tipicos-del-carrito">6.4. Errores típicos del carrito</h2>
+<table>
+<thead>
+<tr>
+<th>Síntoma</th>
+<th>Causa</th>
+<th>Solución</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>El carrito se comparte entre usuarios</td>
+<td><code>static</code> o estado de aplicación</td>
+<td><code>HttpSession</code></td>
+</tr>
+<tr>
+<td>Se pierde al añadir</td>
+<td>Creas un <code>Map</code> nuevo cada vez</td>
+<td><code>getOrCreate</code></td>
+</tr>
+<tr>
+<td><code>ClassCastException</code></td>
+<td>La clave <code>carrito</code> guarda otro tipo</td>
+<td>No reutilizar la clave</td>
+</tr>
+<tr>
+<td>El total no coincide</td>
+<td>Precio o cantidad mal</td>
+<td>Revisar <code>subtotal</code></td>
+</tr>
+<tr>
+<td><code>Producto</code> como clave no funciona</td>
+<td>Falta <code>equals/hashCode</code></td>
+<td>Usar <code>Map&lt;Long, Integer&gt;</code> o implementarlos</td>
+</tr>
+<tr>
+<td>Al quitar queda cantidad 0</td>
+<td>No eliminas la entrada</td>
+<td><code>computeIfPresent</code> devolviendo <code>null</code></td>
+</tr>
+<tr>
+<td>El carrito no se vacía</td>
+<td>Solo haces <code>clear()</code> pero no actualizas</td>
+<td><code>removeAttribute</code> o <code>session.setAttribute</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h1 id="7-escenario-d-juego-contador-e-intentos">7. Escenario D — Juego, contador e intentos</h1>
+<h2 id="71-modelo-partida">7.1. Modelo <code>Partida</code></h2>
+<pre><code class="language-java">import java.util.ArrayList;
+import java.util.List;
+
+public class Partida {
+    private int numeroSecreto;
+    private int intentos;
+    private List&lt;Integer&gt; historial = new ArrayList&lt;&gt;();
+    private String estado;      // null = jugando, &quot;GANADO&quot;, &quot;PERDIDO&quot;
+    private String mensaje;
+
+    public int getNumeroSecreto() { return numeroSecreto; }
+    public void setNumeroSecreto(int numeroSecreto) { this.numeroSecreto = numeroSecreto; }
+
+    public int getIntentos() { return intentos; }
+    public void setIntentos(int intentos) { this.intentos = intentos; }
+
+    public List&lt;Integer&gt; getHistorial() { return historial; }
+    public void setHistorial(List&lt;Integer&gt; historial) { this.historial = historial; }
+
+    public String getEstado() { return estado; }
+    public void setEstado(String estado) { this.estado = estado; }
+
+    public String getMensaje() { return mensaje; }
+    public void setMensaje(String mensaje) { this.mensaje = mensaje; }
+}
+</code></pre>
+<h2 id="72-controlador">7.2. Controlador</h2>
+<pre><code class="language-java">import jakarta.servlet.http.HttpSession;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.ArrayList;
+import java.util.Random;
+
+@Controller
+public class JuegoController {
+
+    private static final int MAX_INTENTOS = 6;
+    private final Random random = new Random();
+
+    @GetMapping(&quot;/jugar&quot;)
+    public String inicio(HttpSession session, Model model) {
+        Partida p = new Partida();
+        p.setNumeroSecreto(random.nextInt(1, 51)); // SOLO una vez
+        p.setIntentos(0);
+        p.setHistorial(new ArrayList&lt;&gt;());
+        session.setAttribute(&quot;partida&quot;, p);
+        model.addAttribute(&quot;partida&quot;, p);
+        model.addAttribute(&quot;maxIntentos&quot;, MAX_INTENTOS);
+        return &quot;jugar&quot;;
+    }
+
+    @PostMapping(&quot;/jugar&quot;)
+    public String jugar(@RequestParam int numero,
+                        HttpSession session, Model model) {
+        Partida p = (Partida) session.getAttribute(&quot;partida&quot;);
+        if (p == null) {
+            return &quot;redirect:/jugar&quot;;
+        }
+        if (p.getEstado() != null) {
+            // Si ya terminó, no permitir más intentos
+            model.addAttribute(&quot;partida&quot;, p);
+            model.addAttribute(&quot;maxIntentos&quot;, MAX_INTENTOS);
+            return &quot;jugar&quot;;
+        }
+
+        p.setIntentos(p.getIntentos() + 1);
+        p.getHistorial().add(numero);
+
+        if (numero == p.getNumeroSecreto()) {
+            p.setEstado(&quot;GANADO&quot;);
+            p.setMensaje(&quot;¡Acertaste!&quot;);
+        } else if (p.getIntentos() &gt;= MAX_INTENTOS) {
+            p.setEstado(&quot;PERDIDO&quot;);
+            p.setMensaje(&quot;Sin intentos. El número era &quot; + p.getNumeroSecreto());
+        } else if (numero &lt; p.getNumeroSecreto()) {
+            p.setMensaje(&quot;Tu número es menor&quot;);
+        } else {
+            p.setMensaje(&quot;Tu número es mayor&quot;);
+        }
+
+        model.addAttribute(&quot;partida&quot;, p);
+        model.addAttribute(&quot;maxIntentos&quot;, MAX_INTENTOS);
+        return &quot;jugar&quot;;
+    }
+
+    @PostMapping(&quot;/reiniciar&quot;)
+    public String reiniciar(HttpSession session) {
+        session.removeAttribute(&quot;partida&quot;);
+        return &quot;redirect:/jugar&quot;;
+    }
+}
+</code></pre>
+<h2 id="73-plantilla">7.3. Plantilla</h2>
+<pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html xmlns:th=&quot;http://www.thymeleaf.org&quot;&gt;
+&lt;head&gt;&lt;meta charset=&quot;UTF-8&quot;&gt;&lt;title&gt;Adivina el número&lt;/title&gt;&lt;/head&gt;
+&lt;body&gt;
+&lt;h1&gt;Adivina el número (1–50)&lt;/h1&gt;
+
+&lt;p th:if=&quot;${partida.mensaje != null}&quot; th:text=&quot;${partida.mensaje}&quot;&gt;&lt;/p&gt;
+&lt;p th:text=&quot;|Intentos: ${partida.intentos} / ${maxIntentos}|&quot;&gt;&lt;/p&gt;
+
+&lt;form method=&quot;post&quot; th:action=&quot;@{/jugar}&quot; th:if=&quot;${partida.estado == null}&quot;&gt;
+    &lt;label for=&quot;numero&quot;&gt;Tu número:&lt;/label&gt;
+    &lt;input type=&quot;number&quot; id=&quot;numero&quot; name=&quot;numero&quot; min=&quot;1&quot; max=&quot;50&quot; required&gt;
+    &lt;button type=&quot;submit&quot;&gt;Probar&lt;/button&gt;
+&lt;/form&gt;
+
+&lt;div th:if=&quot;${partida.estado != null}&quot;&gt;
+    &lt;p th:text=&quot;|Fin: ${partida.estado}|&quot;&gt;&lt;/p&gt;
+    &lt;form method=&quot;post&quot; th:action=&quot;@{/reiniciar}&quot;&gt;
+        &lt;button type=&quot;submit&quot;&gt;Jugar otra vez&lt;/button&gt;
+    &lt;/form&gt;
+&lt;/div&gt;
+
+&lt;h2&gt;Historial&lt;/h2&gt;
+&lt;ol&gt;
+    &lt;li th:each=&quot;n : ${partida.historial}&quot; th:text=&quot;${n}&quot;&gt;&lt;/li&gt;
+&lt;/ol&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre>
+<h2 id="74-errores-tipicos">7.4. Errores típicos</h2>
+<table>
+<thead>
+<tr>
+<th>Error</th>
+<th>Causa</th>
+<th>Solución</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>El número cambia en cada intento</td>
+<td>Lo generas en el POST</td>
+<td>Generarlo en el GET y guardarlo</td>
+</tr>
+<tr>
+<td>Todos los usuarios comparten número</td>
+<td><code>static</code></td>
+<td>Sesión</td>
+</tr>
+<tr>
+<td>Los intentos no bajan</td>
+<td>No incrementas o no guardas</td>
+<td><code>setIntentos(...)</code> en el mismo objeto</td>
+</tr>
+<tr>
+<td>Se puede seguir jugando tras ganar</td>
+<td>No compruebas <code>estado</code></td>
+<td><code>if (p.getEstado() != null) ...</code></td>
+</tr>
+<tr>
+<td>El historial es <code>null</code></td>
+<td>No lo inicializas</td>
+<td><code>new ArrayList&lt;&gt;()</code></td>
+</tr>
+<tr>
+<td>Reiniciar no funciona</td>
+<td>Borras una clave distinta</td>
+<td><code>removeAttribute("partida")</code></td>
+</tr>
+<tr>
+<td>Se pierde la partida al recargar</td>
+<td>La generas en el GET cada vez</td>
+<td>El GET <code>/jugar</code> debe ser solo para empezar; para recargar usa otro método o PRG</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Matiz:</strong> si el GET <code>/jugar</code> reinicia siempre, recargar la página empieza una partida nueva. Es aceptable si el botón “empezar” es ese GET. Si quieres conservar la partida al recargar, separa <code>GET /jugar</code> (inicio) y <code>GET /jugar/estado</code> (mostrar) o usa PRG.</p>
+</blockquote>
+<hr />
+<h1 id="8-escenario-e-cookies-cuando-el-enunciado-las-pida">8. Escenario E — Cookies cuando el enunciado las pida</h1>
+<h2 id="81-cuando-usar-cookie-y-cuando-sesion">8.1. Cuándo usar cookie y cuándo sesión</h2>
+<table>
+<thead>
+<tr>
+<th>Necesidad</th>
+<th>Cookie</th>
+<th>Sesión</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Preferencia de tema/idioma</td>
+<td>Sí</td>
+<td>También, pero no hace falta</td>
+</tr>
+<tr>
+<td>“Recordarme” durante días</td>
+<td>Sí</td>
+<td>No: la sesión caduca</td>
+</tr>
+<tr>
+<td>Login</td>
+<td>No guardes la contraseña</td>
+<td>Sí</td>
+</tr>
+<tr>
+<td>Carrito</td>
+<td>No (datos grandes)</td>
+<td>Sí</td>
+</tr>
+<tr>
+<td>Estado por usuario</td>
+<td>No</td>
+<td>Sí</td>
+</tr>
+<tr>
+<td>Dato pequeño y no sensible</td>
+<td>Sí</td>
+<td>Sí</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Regla:</strong> cookie para lo que debe sobrevivir al cierre del navegador; sesión para el estado de la aplicación.</p>
+</blockquote>
+<h2 id="82-crear-leer-y-borrar-cookies">8.2. Crear, leer y borrar cookies</h2>
+<pre><code class="language-java">import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.*;
+
+@Controller
+public class TemaController {
+
+    @GetMapping(&quot;/tema&quot;)
+    public String verTema(
+            @CookieValue(value = &quot;tema&quot;, defaultValue = &quot;claro&quot;) String tema,
+            Model model) {
+        model.addAttribute(&quot;tema&quot;, tema);
+        return &quot;tema&quot;;
+    }
+
+    @PostMapping(&quot;/tema&quot;)
+    public String cambiarTema(@RequestParam String tema,
+                              HttpServletResponse response) {
+        Cookie cookie = new Cookie(&quot;tema&quot;, tema);
+        cookie.setMaxAge(60 * 60 * 24 * 30); // 30 días
+        cookie.setPath(&quot;/&quot;);
+        cookie.setHttpOnly(true);
+        // cookie.setSecure(true); // solo con HTTPS
+        response.addCookie(cookie);
+        return &quot;redirect:/tema&quot;;
+    }
+
+    @PostMapping(&quot;/tema/borrar&quot;)
+    public String borrarTema(HttpServletResponse response) {
+        Cookie cookie = new Cookie(&quot;tema&quot;, &quot;&quot;);
+        cookie.setMaxAge(0);   // 0 = borrar
+        cookie.setPath(&quot;/&quot;);
+        response.addCookie(cookie);
+        return &quot;redirect:/tema&quot;;
+    }
+}
+</code></pre>
+<h3 id="maxage"><code>maxAge</code></h3>
+<table>
+<thead>
+<tr>
+<th>Valor</th>
+<th>Significado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&gt; 0</code></td>
+<td>Dura esos segundos</td>
+</tr>
+<tr>
+<td><code>0</code></td>
+<td>Borra la cookie</td>
+</tr>
+<tr>
+<td><code>-1</code> (por defecto)</td>
+<td>Cookie de sesión: se borra al cerrar el navegador</td>
+</tr>
+</tbody>
+</table>
+<h2 id="83-responsecookie-forma-moderna">8.3. <code>ResponseCookie</code> (forma moderna)</h2>
+<pre><code class="language-java">import org.springframework.http.HttpHeaders;
+import org.springframework.http.ResponseCookie;
+
+ResponseCookie cookie = ResponseCookie.from(&quot;tema&quot;, tema)
+        .path(&quot;/&quot;)
+        .maxAge(java.time.Duration.ofDays(30))
+        .httpOnly(true)
+        .sameSite(&quot;Lax&quot;)
+        // .secure(true) // solo HTTPS
+        .build();
+
+response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
+</code></pre>
+<ul>
+<li><code>ResponseCookie</code> permite <code>SameSite</code>, <code>HttpOnly</code>, <code>Secure</code> de forma cómoda.</li>
+<li><code>SameSite=Lax</code> es un buen valor por defecto.</li>
+<li><code>SameSite=None</code> exige <code>Secure</code> (HTTPS).</li>
+</ul>
+<h2 id="84-plantilla-de-preferencia">8.4. Plantilla de preferencia</h2>
+<pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html xmlns:th=&quot;http://www.thymeleaf.org&quot;&gt;
+&lt;head&gt;&lt;meta charset=&quot;UTF-8&quot;&gt;&lt;title&gt;Tema&lt;/title&gt;&lt;/head&gt;
+&lt;body th:class=&quot;${tema}&quot;&gt;
+&lt;h1&gt;Tema actual: &lt;span th:text=&quot;${tema}&quot;&gt;&lt;/span&gt;&lt;/h1&gt;
+
+&lt;form method=&quot;post&quot; th:action=&quot;@{/tema}&quot;&gt;
+    &lt;select name=&quot;tema&quot;&gt;
+        &lt;option value=&quot;claro&quot;&gt;Claro&lt;/option&gt;
+        &lt;option value=&quot;oscuro&quot;&gt;Oscuro&lt;/option&gt;
+    &lt;/select&gt;
+    &lt;button type=&quot;submit&quot;&gt;Guardar&lt;/button&gt;
+&lt;/form&gt;
+
+&lt;form method=&quot;post&quot; th:action=&quot;@{/tema/borrar}&quot;&gt;
+    &lt;button type=&quot;submit&quot;&gt;Borrar preferencia&lt;/button&gt;
+&lt;/form&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre>
+<h2 id="85-errores-tipicos-de-cookies">8.5. Errores típicos de cookies</h2>
+<table>
+<thead>
+<tr>
+<th>Síntoma</th>
+<th>Causa</th>
+<th>Solución</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No se lee la cookie</td>
+<td><code>@CookieValue</code> sin <code>defaultValue</code> y no existe</td>
+<td><code>required=false</code> o <code>defaultValue</code></td>
+</tr>
+<tr>
+<td>No se guarda</td>
+<td>Falta <code>response.addCookie</code></td>
+<td>Añadirla</td>
+</tr>
+<tr>
+<td>No se borra</td>
+<td><code>maxAge</code> distinto de 0 o path distinto</td>
+<td><code>setMaxAge(0)</code> y mismo <code>path</code></td>
+</tr>
+<tr>
+<td>No llega en otra ruta</td>
+<td><code>path</code> limitado</td>
+<td><code>setPath("/")</code></td>
+</tr>
+<tr>
+<td>No llega en HTTPS</td>
+<td><code>Secure</code> mal configurado</td>
+<td>Ajustar según entorno</td>
+</tr>
+<tr>
+<td>El usuario la modifica</td>
+<td>Guardas datos sensibles</td>
+<td>No guardar datos sensibles</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h1 id="9-escenario-f-migrar-campos-hidden-a-sesion">9. Escenario F — Migrar campos hidden a sesión</h1>
+<p>Si el examen te da un proyecto que ya funciona con <code>&lt;input type="hidden"&gt;</code> y te pide “quitar los hidden y usar sesión”, el cambio es mecánico.</p>
+<h2 id="91-tabla-de-equivalencia">9.1. Tabla de equivalencia</h2>
+<table>
+<thead>
+<tr>
+<th>Antes (hidden)</th>
+<th>Después (sesión)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&lt;input type="hidden" name="nombre" th:value="${nombre}"&gt;</code></td>
+<td><code>session.setAttribute("nombre", nombre)</code></td>
+</tr>
+<tr>
+<td><code>@RequestParam("nombre") String nombre</code></td>
+<td><code>(String) session.getAttribute("nombre")</code></td>
+</tr>
+<tr>
+<td>Repetir el hidden en cada etapa</td>
+<td>Ya está en sesión: no se repite</td>
+</tr>
+<tr>
+<td><code>@RequestParam("numEtapa") Integer numEtapa</code></td>
+<td><code>Integer numEtapa = (Integer) session.getAttribute("numEtapa")</code></td>
+</tr>
+<tr>
+<td><code>model.addAttribute("datos", datos)</code></td>
+<td><code>session.setAttribute("datos", datos)</code></td>
+</tr>
+<tr>
+<td>Borrar el estado al empezar</td>
+<td><code>session.invalidate()</code> o <code>removeAttribute</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="92-antes-y-despues">9.2. Antes y después</h2>
+<h3 id="antes">Antes</h3>
+<pre><code class="language-html">&lt;form method=&quot;post&quot; th:action=&quot;@{/paso2}&quot;&gt;
+    &lt;input type=&quot;hidden&quot; name=&quot;nombre&quot; th:value=&quot;${nombre}&quot;&gt;
+    &lt;input type=&quot;text&quot; name=&quot;signo&quot;&gt;
+    &lt;button type=&quot;submit&quot;&gt;Siguiente&lt;/button&gt;
+&lt;/form&gt;
+</code></pre>
+<pre><code class="language-java">@PostMapping(&quot;/paso2&quot;)
+public String paso2(@RequestParam String nombre,
+                    @RequestParam String signo,
+                    Model model) {
+    model.addAttribute(&quot;nombre&quot;, nombre);
+    model.addAttribute(&quot;signo&quot;, signo);
+    return &quot;paso3&quot;;
+}
+</code></pre>
+<h3 id="despues">Después</h3>
+<pre><code class="language-html">&lt;form method=&quot;post&quot; th:action=&quot;@{/paso2}&quot;&gt;
+    &lt;input type=&quot;text&quot; name=&quot;signo&quot;&gt;
+    &lt;button type=&quot;submit&quot;&gt;Siguiente&lt;/button&gt;
+&lt;/form&gt;
+</code></pre>
+<pre><code class="language-java">@PostMapping(&quot;/paso2&quot;)
+public String paso2(@RequestParam String signo,
+                    HttpSession session,
+                    Model model) {
+    session.setAttribute(&quot;signo&quot;, signo);
+    model.addAttribute(&quot;nombre&quot;, session.getAttribute(&quot;nombre&quot;));
+    model.addAttribute(&quot;signo&quot;, signo);
+    return &quot;paso3&quot;;
+}
+</code></pre>
+<h2 id="93-que-quitar-y-que-dejar">9.3. Qué quitar y qué dejar</h2>
+<ul>
+<li><strong>Quita</strong> los <code>&lt;input type="hidden"&gt;</code> que solo servían para arrastrar estado.</li>
+<li><strong>Deja</strong> los hidden que sean necesarios para otra cosa (por ejemplo, un token CSRF, si usas Spring Security).</li>
+<li><strong>Quita</strong> los <code>@RequestParam</code> de los datos que ya están en sesión.</li>
+<li><strong>Mantén</strong> los <code>@RequestParam</code> de los datos nuevos que llegan en ese paso.</li>
+<li><strong>No cambies</strong> los nombres de los campos sin motivo: el binding de Spring depende de ellos.</li>
+</ul>
+<h2 id="94-si-el-examen-prohibe-sesiones">9.4. Si el examen prohíbe sesiones</h2>
+<p>Entonces la solución es la contraria: campos <code>hidden</code> + <code>@RequestParam</code> + <code>model.addAttribute</code>. Pero como el enunciado de RA4 es “con sesiones”, esto solo es un plan B.</p>
+<hr />
+<h1 id="10-errores-excepciones-y-su-solucion">10. Errores, excepciones y su solución</h1>
+<h2 id="101-tabla-maestra">10.1. Tabla maestra</h2>
+<table>
+<thead>
+<tr>
+<th>Síntoma / excepción</th>
+<th>Causa probable</th>
+<th>Solución</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>NullPointerException</code> al leer de sesión</td>
+<td>El atributo no existe</td>
+<td>Patrón get-or-create</td>
+</tr>
+<tr>
+<td><code>ClassCastException</code></td>
+<td>La clave guarda otro tipo</td>
+<td>No reutilizar claves; revisar el cast</td>
+</tr>
+<tr>
+<td><code>SessionRequiredException: Expected session attribute 'x'</code></td>
+<td><code>@SessionAttribute("x")</code> sin <code>required=false</code></td>
+<td>Añadir <code>required=false</code></td>
+</tr>
+<tr>
+<td><code>IllegalStateException: Session already invalidated</code></td>
+<td>Usas la sesión después de <code>invalidate()</code></td>
+<td>Volver inmediatamente con <code>redirect</code></td>
+</tr>
+<tr>
+<td><code>Neither BindingResult nor plain target object...</code></td>
+<td><code>th:object</code> apunta a un atributo que no está en el <code>Model</code></td>
+<td><code>model.addAttribute(...)</code></td>
+</tr>
+<tr>
+<td><code>TemplateInputException</code> / <code>Error resolving template</code></td>
+<td>Nombre de plantilla mal o no existe</td>
+<td>Devolver el nombre exacto sin <code>.html</code></td>
+</tr>
+<tr>
+<td>404</td>
+<td>Ruta del <code>@GetMapping</code> no coincide con la URL</td>
+<td>Revisar <code>@RequestMapping</code> y <code>th:action</code></td>
+</tr>
+<tr>
+<td>405 Method Not Allowed</td>
+<td>Formulario POST contra un <code>@GetMapping</code> (o al revés)</td>
+<td>Igualar método y mapping</td>
+</tr>
+<tr>
+<td>400 Bad Request</td>
+<td>Falta un <code>@RequestParam</code> obligatorio</td>
+<td><code>required=false</code> o enviar el campo</td>
+</tr>
+<tr>
+<td>500 Internal Server Error</td>
+<td>Null, cast o error de plantilla</td>
+<td>Leer la traza en consola</td>
+</tr>
+<tr>
+<td>Whitelabel Error Page</td>
+<td>No hay mapping o hay excepción</td>
+<td>Mirar logs y rutas</td>
+</tr>
+<tr>
+<td>La sesión no guarda</td>
+<td>Nombre distinto entre <code>@SessionAttributes</code>, <code>Model</code> y <code>@ModelAttribute</code></td>
+<td>Unificar nombres</td>
+</tr>
+<tr>
+<td>La sesión guarda datos viejos</td>
+<td>No se reinicia</td>
+<td><code>invalidate()</code>, <code>setComplete()</code> o nuevo objeto</td>
+</tr>
+<tr>
+<td>El estado se comparte entre usuarios</td>
+<td><code>static</code> o <code>@ApplicationScope</code></td>
+<td><code>HttpSession</code> o <code>@SessionScope</code></td>
+</tr>
+<tr>
+<td>El login entra en bucle</td>
+<td><code>/login</code> está protegida</td>
+<td>Excluirla</td>
+</tr>
+<tr>
+<td>El logout no funciona</td>
+<td>Clave distinta o no se invalida</td>
+<td>Misma clave o <code>invalidate()</code></td>
+</tr>
+<tr>
+<td><code>@SessionScope</code> no se detecta</td>
+<td>Falta <code>@Component</code> o paquete no escaneado</td>
+<td>Mover al paquete raíz/subpaquete</td>
+</tr>
+<tr>
+<td><code>@SessionScope</code> se reinicia en cada petición</td>
+<td>Usaste <code>@RequestScope</code></td>
+<td>Cambiar a <code>@SessionScope</code></td>
+</tr>
+<tr>
+<td>La cookie no se guarda</td>
+<td>Falta <code>response.addCookie</code></td>
+<td>Añadirla</td>
+</tr>
+<tr>
+<td>La cookie no se lee</td>
+<td>Nombre/path/dominio distintos</td>
+<td>Revisar</td>
+</tr>
+<tr>
+<td>La cookie no se borra</td>
+<td><code>maxAge</code> distinto de 0</td>
+<td><code>setMaxAge(0)</code></td>
+</tr>
+<tr>
+<td>Spring Security pide <code>user</code></td>
+<td>Dependencia añadida sin configurar</td>
+<td>Quitar o configurar</td>
+</tr>
+</tbody>
+</table>
+<h2 id="102-como-depurar-en-60-segundos">10.2. Cómo depurar en 60 segundos</h2>
+<ol>
+<li><strong>Mira la consola</strong>: la traza te dice la línea y la excepción.</li>
+<li><strong>Mira la URL</strong>: ¿es la ruta que espera el <code>@GetMapping</code>?</li>
+<li><strong>Mira el método</strong>: ¿POST del formulario contra <code>@PostMapping</code>?</li>
+<li><strong>Mira el nombre del atributo</strong>: <code>@SessionAttributes("x")</code>, <code>model.addAttribute("x", ...)</code>, <code>th:object="${x}"</code>, <code>@ModelAttribute("x")</code> deben coincidir.</li>
+<li><strong>Mira la sesión</strong>: añade logs temporales:<br />
+<code>java
+   System.out.println("Sesión: " + session.getAttribute("quizz"));</code></li>
+<li><strong>Prueba en incógnito</strong>: así eliminas la sesión vieja.</li>
+<li><strong>Reinicia el servidor</strong>: si cambiaste clases o configuración.</li>
+<li><strong>Mira DevTools → Application → Cookies</strong>: comprueba <code>JSESSIONID</code>.</li>
+<li><strong>Mira DevTools → Network</strong>: comprueba que el formulario envía los campos y que la respuesta es 302/200.</li>
+<li><strong>Comprueba mayúsculas</strong>: en Linux, <code>Etapa1.html</code> y <code>etapa1.html</code> son distintos.</li>
+</ol>
+<h2 id="103-los-cinco-errores-conceptuales-que-mas-restan">10.3. Los cinco errores conceptuales que más restan</h2>
+<ol>
+<li><strong>Guardar el estado en <code>static</code></strong> o en un campo del controlador. El controlador es singleton: se comparte entre usuarios.</li>
+<li><strong>Mezclar métodos de sesión</strong> para la misma clave.</li>
+<li><strong>No reiniciar la sesión</strong> al empezar un flujo nuevo: el usuario ve datos del intento anterior.</li>
+<li><strong>Guardar la contraseña</strong> en sesión.</li>
+<li><strong>No proteger las rutas privadas</strong>: basta con escribir la URL para entrar.</li>
+</ol>
+<hr />
+<h1 id="11-plan-de-examen-minuto-a-minuto">11. Plan de examen minuto a minuto</h1>
+<h2 id="minuto-05-leer-y-planificar">Minuto 0–5: leer y planificar</h2>
+<ul>
+<li>Lee <strong>todo</strong> el enunciado antes de escribir.</li>
+<li>Subraya las restricciones: “sin cookies”, “sin sesiones”, “sin <code>FlashAttribute</code>”, “sin <code>static</code>”, “sin parámetros en la URL”.</li>
+<li>Haz una lista de <strong>rutas</strong> y <strong>pantallas</strong>.</li>
+<li>Identifica el <strong>estado</strong>: ¿qué datos deben sobrevivir entre peticiones?</li>
+<li>Elige el método:</li>
+<li>Estado general + login + carrito → <code>HttpSession</code>.</li>
+<li>Formulario por pasos con <code>Model</code> → <code>@SessionAttributes</code>.</li>
+<li>El enunciado dice bean/componente → <code>@SessionScope</code>.</li>
+</ul>
+<h2 id="minuto-515-esqueleto">Minuto 5–15: esqueleto</h2>
+<ol>
+<li>Crea el modelo (<code>Quizz</code>, <code>Usuario</code>, <code>Partida</code>, <code>Producto</code>...).</li>
+<li>Crea el controlador con las rutas vacías.</li>
+<li>Crea las plantillas mínimas.</li>
+<li>Arranca y comprueba que <code>/</code> responde.</li>
+</ol>
+<h2 id="minuto-1555-funcionalidad-en-orden-de-puntos">Minuto 15–55: funcionalidad, en orden de puntos</h2>
+<ol>
+<li>GET inicial.</li>
+<li>POST del primer paso.</li>
+<li>Validación y mensaje de error.</li>
+<li>Avance de paso.</li>
+<li>Resultado final.</li>
+<li>Reset / volver a empezar.</li>
+<li>Login/logout si lo piden.</li>
+<li>Cookies si lo piden.</li>
+<li>Roles si lo piden.</li>
+</ol>
+<blockquote>
+<p><strong>Consejo:</strong> prueba cada paso en el navegador antes de pasar al siguiente. No escribas los cinco pasos y luego pruebes todo: si falla, no sabrás dónde.</p>
+</blockquote>
+<h2 id="minuto-5575-casos-limite">Minuto 55–75: casos límite</h2>
+<ul>
+<li>Enviar el formulario vacío.</li>
+<li>Meter un nombre demasiado corto/largo.</li>
+<li>No seleccionar signo.</li>
+<li>No marcar ninguna afición.</li>
+<li>Refrescar el resultado.</li>
+<li>Entrar directo a una URL privada sin login.</li>
+<li>Logout y volver atrás.</li>
+<li>Abrir una ventana incógnita y comprobar que el estado no se mezcla.</li>
+<li>Reiniciar el flujo y comprobar que no quedan datos viejos.</li>
+</ul>
+<h2 id="minuto-7585-repaso-final">Minuto 75–85: repaso final</h2>
+<ul>
+<li>¿Todas las rutas devuelven una plantilla existente?</li>
+<li>¿Los <code>th:action</code> coinciden con los <code>@PostMapping</code>?</li>
+<li>¿Los <code>th:object</code> coinciden con los <code>Model</code>?</li>
+<li>¿Los nombres de sesión coinciden en todos los sitios?</li>
+<li>¿Hay algún <code>static</code> con estado?</li>
+<li>¿Se guarda la contraseña?</li>
+<li>¿Las rutas privadas comprueban sesión?</li>
+<li>¿El logout invalida o limpia?</li>
+<li>¿La app arranca sin errores?</li>
+</ul>
+<h2 id="minuto-8590-entrega">Minuto 85–90: entrega</h2>
+<ul>
+<li>Para el servidor y vuelve a arrancar (<code>gradlew.bat bootRun</code>) para comprobar que no depende de estado en memoria.</li>
+<li>Abre en incógnito y prueba el flujo completo.</li>
+<li>Si hay tests, ejecuta <code>gradlew.bat test</code>.</li>
+</ul>
+<hr />
+<h1 id="12-chuleta-final-de-una-pagina">12. Chuleta final de una página</h1>
+<h2 id="121-los-tres-metodos-en-10-lineas">12.1. Los tres métodos en 10 líneas</h2>
+<pre><code class="language-java">// 1) HttpSession manual
+MiEstado e = (MiEstado) session.getAttribute(&quot;estado&quot;);
+if (e == null) { e = new MiEstado(); session.setAttribute(&quot;estado&quot;, e); }
+
+// 2) @SessionAttributes
+@Controller
+@SessionAttributes(&quot;estado&quot;)
+class C {
+    @GetMapping(&quot;/&quot;) String get(Model m) { m.addAttribute(&quot;estado&quot;, new MiEstado()); return &quot;v&quot;; }
+    @PostMapping(&quot;/&quot;) String post(@ModelAttribute(&quot;estado&quot;) MiEstado e) { return &quot;v&quot;; }
+}
+
+// 3) @SessionScope
+@Component
+@SessionScope
+class MiEstado implements Serializable { /* campos + getters/setters */ }
+</code></pre>
+<h2 id="122-api-de-httpsession">12.2. API de <code>HttpSession</code></h2>
+<pre><code class="language-java">session.setAttribute(&quot;clave&quot;, objeto);
+Object o = session.getAttribute(&quot;clave&quot;);
+session.removeAttribute(&quot;clave&quot;);
+session.invalidate();
+</code></pre>
+<h2 id="123-anotaciones-y-imports">12.3. Anotaciones y imports</h2>
+<pre><code class="language-java">import jakarta.servlet.http.HttpSession;
+import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.support.SessionStatus;
+import org.springframework.web.context.annotation.SessionScope;
+import org.springframework.stereotype.Component;
+import org.springframework.http.ResponseCookie;
+import org.springframework.http.HttpHeaders;
+</code></pre>
+<h2 id="124-thymeleaf">12.4. Thymeleaf</h2>
+<pre><code class="language-html">&lt;form method=&quot;post&quot; th:action=&quot;@{/ruta}&quot; th:object=&quot;${estado}&quot;&gt;
+    &lt;input th:field=&quot;*{nombre}&quot;&gt;
+    &lt;p th:if=&quot;${errores != null}&quot; th:text=&quot;${errores}&quot;&gt;&lt;/p&gt;
+    &lt;button&gt;Siguiente&lt;/button&gt;
+&lt;/form&gt;
+
+&lt;li th:each=&quot;x : ${lista}&quot; th:text=&quot;${x}&quot;&gt;&lt;/li&gt;
+&lt;a th:href=&quot;@{/ruta}&quot;&gt;Ir&lt;/a&gt;
+</code></pre>
+<h2 id="125-login-minimo">12.5. Login mínimo</h2>
+<pre><code class="language-java">@PostMapping(&quot;/login&quot;)
+public String login(@ModelAttribute Usuario u, HttpSession s) {
+    if (esValido(u)) {
+        s.setAttribute(&quot;usuario&quot;, u.getNombre());
+        return &quot;redirect:/&quot;;
+    }
+    return &quot;login&quot;;
+}
+
+@GetMapping(&quot;/logout&quot;)
+public String logout(HttpSession s) {
+    s.invalidate();
+    return &quot;redirect:/login&quot;;
+}
+</code></pre>
+<h2 id="126-reglas-de-oro">12.6. Reglas de oro</h2>
+<ol>
+<li><strong>HTTP no recuerda</strong> → sesión.</li>
+<li><strong>Sesión = servidor</strong>; cookie = solo el id (<code>JSESSIONID</code>).</li>
+<li><strong>No <code>static</code></strong> para estado de usuario.</li>
+<li><strong>Un método por flujo</strong>; no mezcles.</li>
+<li><strong>GET siembra, POST actualiza</strong>.</li>
+<li><strong>Valida antes de avanzar</strong>.</li>
+<li><strong>PRG</strong> después de POST correcto.</li>
+<li><strong>Logout = invalidate</strong> (o <code>setComplete</code>).</li>
+<li><strong>Prueba en incógnito</strong> para ver si el estado se mezcla.</li>
+<li><strong>Si algo falla, mira la consola y los nombres</strong>.</li>
+</ol>
+<h2 id="127-comandos">12.7. Comandos</h2>
+<pre><code class="language-bash"># Windows
+gradlew.bat bootRun
+
+# Linux/Mac
+./gradlew bootRun
+
+# Tests
+gradlew.bat test
+</code></pre>
+<h2 id="128-bcrypt-en-6-lineas">12.8. BCrypt en 6 líneas</h2>
+<pre><code class="language-java">// build.gradle: implementation 'org.springframework.security:spring-security-crypto'
+@Bean PasswordEncoder encoder() { return new BCryptPasswordEncoder(); }
+
+// Alta: se guarda el hash
+usuarios.put(nombre, encoder.encode(password));
+
+// Login: se comprueba el hash (nunca equals, nunca encode)
+if (encoder.matches(password, usuarios.get(nombre))) {
+    session.setAttribute(&quot;usuario&quot;, nombre);   // sin contraseña ni hash
+}
+</code></pre>
+<hr />
+<h1 id="13-checklist-todos-los-flancos-cubiertos">13. Checklist: todos los flancos cubiertos</h1>
+<table>
+<thead>
+<tr>
+<th>Flanco</th>
+<th>¿Cubierto?</th>
+<th>Dónde</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Guardar estado entre peticiones</td>
+<td>✅</td>
+<td><a href="#21-metodo-1-httpsession-manual">2.1</a></td>
+</tr>
+<tr>
+<td>Formulario por pasos</td>
+<td>✅</td>
+<td><a href="#4-escenario-a-formulario-encadenado-quiz">4</a></td>
+</tr>
+<tr>
+<td><code>@SessionAttributes</code></td>
+<td>✅</td>
+<td><a href="#22-metodo-2-sessionattributes">2.2</a></td>
+</tr>
+<tr>
+<td>Bean <code>@SessionScope</code></td>
+<td>✅</td>
+<td><a href="#23-metodo-3-bean-con-sessionscope">2.3</a></td>
+</tr>
+<tr>
+<td>Login</td>
+<td>✅</td>
+<td><a href="#5-escenario-b-login-logout-y-zonas-privadas">5</a></td>
+</tr>
+<tr>
+<td>Contraseñas con BCrypt</td>
+<td>✅</td>
+<td><a href="#511-bcrypt-contrasenas-hasheadas-en-el-login">5.11</a></td>
+</tr>
+<tr>
+<td>Logout</td>
+<td>✅</td>
+<td><a href="#510-logout-y-reset-en-cada-metodo">5.10</a></td>
+</tr>
+<tr>
+<td>Zonas privadas</td>
+<td>✅</td>
+<td><a href="#52-version-1-httpsession-manual">5.2</a></td>
+</tr>
+<tr>
+<td>Roles</td>
+<td>✅</td>
+<td><a href="#57-roles-solo-si-el-enunciado-los-pide">5.7</a></td>
+</tr>
+<tr>
+<td>Carrito</td>
+<td>✅</td>
+<td><a href="#6-escenario-c-carrito-de-la-compra">6</a></td>
+</tr>
+<tr>
+<td>Contador/intentos/historial</td>
+<td>✅</td>
+<td><a href="#7-escenario-d-juego-contador-e-intentos">7</a></td>
+</tr>
+<tr>
+<td>Cookies</td>
+<td>✅</td>
+<td><a href="#8-escenario-e-cookies-cuando-el-enunciado-las-pida">8</a></td>
+</tr>
+<tr>
+<td>Migrar hidden → sesión</td>
+<td>✅</td>
+<td><a href="#9-escenario-f-migrar-campos-hidden-a-sesion">9</a></td>
+</tr>
+<tr>
+<td>Validación</td>
+<td>✅</td>
+<td><a href="#42-version-1-httpsession-manual">4.2</a></td>
+</tr>
+<tr>
+<td>PRG / refresco</td>
+<td>✅</td>
+<td><a href="#34-redirect-prg-y-datos-que-se-pierden">3.4</a></td>
+</tr>
+<tr>
+<td>Reiniciar flujo</td>
+<td>✅</td>
+<td><a href="#45-version-robusta-para-el-ultimo-paso">4.5</a></td>
+</tr>
+<tr>
+<td>Thymeleaf</td>
+<td>✅</td>
+<td><a href="#3-thymeleaf-plantillas-que-funcionan-a-la-primera">3</a></td>
+</tr>
+<tr>
+<td>Errores</td>
+<td>✅</td>
+<td><a href="#10-errores-excepciones-y-su-solucion">10</a></td>
+</tr>
+<tr>
+<td>Plan de examen</td>
+<td>✅</td>
+<td><a href="#11-plan-de-examen-minuto-a-minuto">11</a></td>
+</tr>
+<tr>
+<td>Chuleta</td>
+<td>✅</td>
+<td><a href="#12-chuleta-final-de-una-pagina">12</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="131-las-preguntas-que-debes-poder-responder">13.1. Las preguntas que debes poder responder</h2>
+<ol>
+<li>¿Por qué HTTP necesita sesiones?</li>
+<li>¿Qué es <code>JSESSIONID</code> y quién la crea?</li>
+<li>¿Qué diferencia hay entre <code>HttpSession</code>, <code>@SessionAttributes</code> y <code>@SessionScope</code>?</li>
+<li>¿Qué hace <code>session.invalidate()</code>?</li>
+<li>¿Qué diferencia hay entre <code>@SessionAttributes</code> y <code>@SessionAttribute</code>?</li>
+<li>¿Cómo se reinicia un flujo con cada método?</li>
+<li>¿Cómo proteges una ruta privada?</li>
+<li>¿Cómo funciona un carrito en sesión?</li>
+<li>¿Cuándo usarías una cookie en vez de una sesión?</li>
+<li>¿Qué es PRG y por qué se usa?</li>
+<li>¿Cómo se guarda y se verifica una contraseña con BCrypt?</li>
+<li>¿Por qué no se compara un hash con <code>equals</code>?</li>
+</ol>
+<h2 id="132-ultimo-repaso-de-60-segundos">13.2. Último repaso de 60 segundos</h2>
+<ul>
+<li>[ ] El proyecto arranca.</li>
+<li>[ ] <code>/</code> muestra el primer paso.</li>
+<li>[ ] El POST guarda en sesión.</li>
+<li>[ ] El paso 2 recuerda el paso 1.</li>
+<li>[ ] La validación muestra error sin avanzar.</li>
+<li>[ ] El resultado muestra todos los datos.</li>
+<li>[ ] “Volver a empezar” limpia la sesión.</li>
+<li>[ ] Login/logout funcionan (si aplica).</li>
+<li>[ ] BCrypt: el registro guarda el hash y el login usa <code>matches</code> (si aplica).</li>
+<li>[ ] Rutas privadas redirigen sin login.</li>
+<li>[ ] Cookie se guarda/lee/borra (si aplica).</li>
+<li>[ ] Incógnito no comparte estado.</li>
+<li>[ ] No hay <code>static</code> con estado.</li>
+<li>[ ] No hay contraseña en sesión.</li>
+<li>[ ] Los nombres de atributos coinciden.</li>
+<li>[ ] <code>gradlew.bat test</code> pasa (si hay tests).</li>
+</ul>
+<hr />
+<h2 id="apendice-imports-que-suelen-fallar">Apéndice: imports que suelen fallar</h2>
+<table>
+<thead>
+<tr>
+<th>Clase</th>
+<th>Import correcto</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>HttpSession</code></td>
+<td><code>jakarta.servlet.http.HttpSession</code></td>
+</tr>
+<tr>
+<td><code>Cookie</code></td>
+<td><code>jakarta.servlet.http.Cookie</code></td>
+</tr>
+<tr>
+<td><code>HttpServletResponse</code></td>
+<td><code>jakarta.servlet.http.HttpServletResponse</code></td>
+</tr>
+<tr>
+<td><code>@SessionAttributes</code></td>
+<td><code>org.springframework.web.bind.annotation.SessionAttributes</code></td>
+</tr>
+<tr>
+<td><code>@SessionAttribute</code></td>
+<td><code>org.springframework.web.bind.annotation.SessionAttribute</code></td>
+</tr>
+<tr>
+<td><code>@SessionScope</code></td>
+<td><code>org.springframework.web.context.annotation.SessionScope</code></td>
+</tr>
+<tr>
+<td><code>SessionStatus</code></td>
+<td><code>org.springframework.web.bind.support.SessionStatus</code></td>
+</tr>
+<tr>
+<td><code>@CookieValue</code></td>
+<td><code>org.springframework.web.bind.annotation.CookieValue</code></td>
+</tr>
+<tr>
+<td><code>ResponseCookie</code></td>
+<td><code>org.springframework.http.ResponseCookie</code></td>
+</tr>
+<tr>
+<td><code>HttpHeaders</code></td>
+<td><code>org.springframework.http.HttpHeaders</code></td>
+</tr>
+<tr>
+<td><code>PasswordEncoder</code></td>
+<td><code>org.springframework.security.crypto.password.PasswordEncoder</code></td>
+</tr>
+<tr>
+<td><code>BCryptPasswordEncoder</code></td>
+<td><code>org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder</code></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Si algo no compila:</strong> revisa primero el import. <code>javax.servlet</code> ya no existe en Spring Boot 4; es <code>jakarta.servlet</code>.</p>
+</blockquote>
+<hr />
+<h2 id="apendice-proyectos-del-repositorio-que-puedes-mirar">Apéndice: proyectos del repositorio que puedes mirar</h2>
+<table>
+<thead>
+<tr>
+<th>Proyecto</th>
+<th>Qué contiene</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>PROYECTOS/formularios-encadenados</code></td>
+<td>El quiz con los tres métodos (<code>/</code>, <code>/version2</code>, <code>/version3</code>)</td>
+</tr>
+<tr>
+<td><code>PROYECTOS/Carrito-compra-gemini</code></td>
+<td>Carrito con <code>HttpSession</code></td>
+</tr>
+<tr>
+<td><code>PROYECTOS/seguridad</code></td>
+<td>Login/logout con <code>HttpSession</code> (contraseñas en claro: ver <a href="#511-bcrypt-contrasenas-hasheadas-en-el-login">5.11</a> para pasarlo a BCrypt)</td>
+</tr>
+<tr>
+<td><code>EXAMENES_REPASO/codigo/Autentifación con sesión</code></td>
+<td>Login con <code>HttpSession</code></td>
+</tr>
+<tr>
+<td><code>EXAMENES_REPASO/codigo/Autentifación con @Sesion</code></td>
+<td>Login con <code>@SessionAttributes</code></td>
+</tr>
+<tr>
+<td><code>EXAMENES_REPASO/codigo/Autentifación con sesión Bean</code></td>
+<td>Login con <code>@SessionScope</code></td>
+</tr>
+<tr>
+<td><code>EXAMENES_REPASO/codigo/formularios-encadenados_seision</code></td>
+<td>Quiz con <code>HttpSession</code></td>
+</tr>
+<tr>
+<td><code>EXAMENES_REPASO/codigo/formularios-encadenados-@sesiones</code></td>
+<td>Quiz con <code>@SessionAttributes</code></td>
+</tr>
+<tr>
+<td><code>EXAMENES_REPASO/codigo/formularios-encadenados-beanSesion</code></td>
+<td>Quiz con <code>@SessionScope</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<blockquote>
+<p><strong>Última frase para recordar:</strong> la sesión no es magia; es un <code>Map</code> en el servidor con una llave en el navegador. Si sabes dónde está la llave, sabes dónde está el estado.</p>
+</blockquote>
+</body>
+</html>
