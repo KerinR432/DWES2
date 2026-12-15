@@ -2,12 +2,11 @@
 <project version="4">
   <component name="ProjectModuleManager">
     <modules>
-      <module fileurl="file://$PROJECT_DIR$/.idea/PROYECTOS.iml" filepath="$PROJECT_DIR$/.idea/PROYECTOS.iml" />
       <module fileurl="file://$PROJECT_DIR$/.idea/modules/D3-UD2.main.iml" filepath="$PROJECT_DIR$/.idea/modules/D3-UD2.main.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/D3-UD2.test.iml" filepath="$PROJECT_DIR$/.idea/modules/D3-UD2.test.iml" />
       <module fileurl="file://$PROJECT_DIR$/.idea/modules/D4-UD2.main.iml" filepath="$PROJECT_DIR$/.idea/modules/D4-UD2.main.iml" />
-      <module fileurl="file://$PROJECT_DIR$/.idea/modules/demo.main.iml" filepath="$PROJECT_DIR$/.idea/modules/demo.main.iml" />
-      <module fileurl="file://$PROJECT_DIR$/.idea/modules/fuerzaDelImperio.main.iml" filepath="$PROJECT_DIR$/.idea/modules/fuerzaDelImperio.main.iml" />
-      <module fileurl="file://$PROJECT_DIR$/.idea/modules/PracticandoFormulario.main.iml" filepath="$PROJECT_DIR$/.idea/modules/PracticandoFormulario.main.iml" />
+      <module fileurl="file://$PROJECT_DIR$/D4-UD3%20Carrito%20de%20la%20compra.iml" filepath="$PROJECT_DIR$/D4-UD3%20Carrito%20de%20la%20compra.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/PROYECTOS.iml" filepath="$PROJECT_DIR$/.idea/PROYECTOS.iml" />
     </modules>
   </component>
 </project>

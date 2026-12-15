@@ -40,6 +40,9 @@
       <module name="fuerzaDelImperio" options="-parameters" />
       <module name="fuerzaDelImperio.main" options="-parameters" />
       <module name="fuerzaDelImperio.test" options="-parameters" />
+      <module name="seguridad" options="-parameters" />
+      <module name="seguridad.main" options="-parameters" />
+      <module name="seguridad.test" options="-parameters" />
     </option>
   </component>
 </project>

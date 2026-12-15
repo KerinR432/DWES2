@@ -1,0 +1,1282 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>UD4 - Acceso a Datos con Spring Boot (JPA/Hibernate)</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm 20mm 16mm; }
+  body { font-family: "Segoe UI", Arial, sans-serif; font-size: 10.8pt; line-height: 1.45; color: #1a1a1a; margin:0; }
+  h1 { color:#0b3d2e; font-size: 24pt; border-bottom: 3px solid #0b3d2e; padding-bottom:6px; margin-top:0; }
+  h2 { color:#145a42; font-size: 16pt; border-bottom: 1px solid #b7d7cc; margin-top: 26px; page-break-after: avoid; }
+  h3 { color:#1a6b52; font-size: 13pt; margin-top: 18px; page-break-after: avoid; }
+  h4 { font-size: 11.5pt; margin-top: 14px; page-break-after: avoid; }
+  p, li { orphans:3; widows:3; }
+  code { font-family: Consolas, "Cascadia Mono", monospace; font-size: 9.3pt; background:#f4f6f8; padding:1px 4px; border-radius:3px; }
+  pre { background:#f4f6f8; border:1px solid #d8dee4; border-left:4px solid #2a7a5b; padding:10px 12px; font-size:8.9pt; line-height:1.35; page-break-inside: avoid; white-space: pre-wrap; word-wrap: break-word; overflow-wrap: break-word; }
+  pre code { background:transparent; padding:0; }
+  table { border-collapse: collapse; width:100%; margin: 10px 0 16px 0; font-size: 9.5pt; }
+  th, td { border:1px solid #bfc9c5; padding:5px 7px; vertical-align: top; }
+  th { background:#e7f2ee; color:#0b3d2e; text-align:left; }
+  tr:nth-child(even) { background:#f8fbfa; }
+  blockquote { border-left:4px solid #d4a017; background:#fffaf0; margin:10px 0; padding:8px 14px; }
+  hr { border:none; border-top:1px solid #ccc; margin: 18px 0; }
+  a { color:#0b5f8a; word-break: break-word; }
+  ul, ol { margin-top:4px; margin-bottom:8px; }
+</style>
+</head>
+<body>
+<h1 id="ud4-acceso-a-datos-con-spring-boot-jpahibernate-apuntes-2026">UD4 — Acceso a Datos con Spring Boot (JPA/Hibernate) — Apuntes 2026</h1>
+<blockquote>
+<p><strong>Asignatura:</strong> Desarrollo Web en Entorno Servidor (DWES) — 2º DAW<br />
+<strong>Tema:</strong> Acceso a bases de datos con Spring Boot (Spring Data JPA + Hibernate)<br />
+<strong>Objetivo:</strong> entender el modelo mental, saber implementar un CRUD con relaciones y no caer en los errores típicos (rendimiento, transacciones, mapeos rotos).<br />
+<strong>Fecha:</strong> 2026-04 — contrastado con docs oficiales de Spring Boot, Spring Data JPA, Hibernate ORM y Jakarta Persistence, más prácticas reales.</p>
+</blockquote>
+<hr />
+<h2 id="indice">Índice</h2>
+<ol>
+<li><a href="#1-el-mapa-mental-qué-pieza-hace-qué">El mapa mental: qué pieza hace qué</a></li>
+<li><a href="#2-stack-actual-2026-y-qué-ha-cambiado">Stack actual (2026) y qué ha cambiado</a></li>
+<li><a href="#3-crear-el-proyecto-y-dependencias">Crear el proyecto y dependencias</a></li>
+<li><a href="#4-configuración-applicationyml--properties">Configuración: application.yml / properties</a></li>
+<li><a href="#5-la-entidad-mapear-una-clase-java-a-una-tabla">La Entidad: mapear una clase Java a una tabla</a></li>
+<li><a href="#6-relaciones-11-1n-nm">Relaciones: 1:1, 1:N, N:M</a></li>
+<li><a href="#7-repositorios-la-capa-de-acceso-a-datos">Repositorios: la capa de acceso a datos</a></li>
+<li><a href="#8-consultas-derived-queries-jpql-sql-nativo-paginación">Consultas: derived queries, JPQL, SQL nativo, paginación</a></li>
+<li><a href="#9-servicio--transacciones-donde-vive-la-lógica-de-negocio">Servicio + transacciones: donde vive la lógica de negocio</a></li>
+<li><a href="#10-rendimiento-n1-fetch-proyecciones-osiv">Rendimiento: N+1, fetch, proyecciones, OSIV</a></li>
+<li><a href="#11-tabla-antes--ahora--por-qué">Tabla "antes / ahora / por qué"</a></li>
+<li><a href="#12-receta-paso-a-paso-para-implementar-desde-cero">Receta paso a paso para implementar desde cero</a></li>
+<li><a href="#13-errores-típicos-de-examen-y-de-proyecto-real">Errores típicos de examen y de proyecto real</a></li>
+<li><a href="#14-chuleta-rápida">Chuleta rápida</a></li>
+<li><a href="#15-recursos-y-referencias">Recursos y referencias</a></li>
+</ol>
+<hr />
+<h2 id="1-el-mapa-mental-que-pieza-hace-que">1. El mapa mental: qué pieza hace qué</h2>
+<p>Antes de tocar código, grábate esta cadena. Si entiendes esto, el resto encaja solo:</p>
+<pre><code>Petición HTTP
+   ↓
+@Controller / @RestController   → recibe la petición, valida entrada, devuelve vista/JSON
+   ↓
+@Service                        → lógica de negocio. AQUÍ van las @Transactional
+   ↓
+@Repository (interface)         → contrato de acceso a datos (Spring Data lo implementa solo)
+   ↓
+JPA (Jakarta Persistence)       → ESPECIFICACIÓN: define @Entity, @Id, EntityManager...
+   ↓
+Hibernate                       → IMPLEMENTACIÓN de JPA (el motor que genera SQL)
+   ↓
+JDBC / DataSource (HikariCP)    → conexión real a la BD
+   ↓
+Base de datos (MySQL/PostgreSQL/H2...)
+</code></pre>
+<h3 id="la-idea-clave-el-clic">La idea clave (el "clic")</h3>
+<ul>
+<li><strong>Tú escribes</strong>: entidades + interfaces de repositorio + servicios + controladores.</li>
+<li><strong>Spring Data JPA genera</strong>: la implementación del repositorio en el arranque.</li>
+<li><strong>Hibernate traduce</strong>: objetos ↔ filas/SQL.</li>
+<li><strong>Tú NO escribes</strong> SQL para CRUD básico. Pero <strong>sí debes entender</strong> qué SQL se está generando.</li>
+</ul>
+<blockquote>
+<p>Analogía útil: JPA es el "contrato" (la interfaz). Hibernate es el "becario hiperproductivo" que lo cumple. Spring Data es el jefe que contrata al becario por ti y te da una API limpia. Si no miras lo que hace el becario (los logs SQL), un día te monta 10.000 queries y tú sin saber por qué. (Esto en Reddit se resume como: "JPA is the spec, Hibernate is the implementation, and N+1 is the tax you pay for not looking at the logs".)</p>
+</blockquote>
+<h3 id="que-es-orm">¿Qué es ORM?</h3>
+<p><strong>ORM (Object-Relational Mapping)</strong> = mapear clases/objetos Java a tablas/filas relacionales.
+- Clase <code>Profesor</code> ↔ tabla <code>profesor</code>
+- Objeto <code>profesor</code> ↔ fila
+- Atributo <code>nombre</code> ↔ columna <code>nombre</code></p>
+<p>El problema que resuelve: en Java piensas en objetos; en SQL piensas en tablas. El ORM hace de traductor.</p>
+<h3 id="capas-la-que-usan-tus-apuntes-del-profe-y-sigue-siendo-valida">Capas (la que usan tus apuntes del profe, y sigue siendo válida)</h3>
+<pre><code>Presentación (Controller + Thymeleaf/JSON)
+        ↓
+Negocio     (Service / @Service)   ← reglas, transacciones
+        ↓
+Acceso datos (Repository / DAO)    ← consultas
+        ↓
+Dominio     (Entity / POJO)        ← el modelo
+</code></pre>
+<blockquote>
+<p>Nota del profe (sigue vigente): <em>"Los paquetes siempre colgando del principal. Mejor constructor recibiendo el repositorio."</em><br />
+Traducción 2026: usa <strong>inyección por constructor</strong>, no <code>@Autowired</code> en campos. <code>@Autowired</code> en campo funciona, pero dificulta tests y oculta dependencias. Si hay un solo constructor, Spring lo inyecta sin ni siquiera poner <code>@Autowired</code>.</p>
+</blockquote>
+<hr />
+<h2 id="2-stack-actual-2026-y-que-ha-cambiado">2. Stack actual (2026) y qué ha cambiado</h2>
+<h3 id="versiones-de-referencia-lo-que-te-vas-a-encontrar-hoy">Versiones de referencia (lo que te vas a encontrar hoy)</h3>
+<table>
+<thead>
+<tr>
+<th>Componente</th>
+<th>Versión típica 2026</th>
+<th>Nota</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Java</td>
+<td>17 / 21 / 25 (LTS recomendada: 21)</td>
+<td>Spring Boot 4 requiere Java 17+. Boot 3 también.</td>
+</tr>
+<tr>
+<td>Spring Boot</td>
+<td>3.5.x (línea madura) / 4.0.x-4.2.x (nueva)</td>
+<td>Boot 4 salió con Spring Framework 7.</td>
+</tr>
+<tr>
+<td>Jakarta Persistence (JPA)</td>
+<td>3.1 (Boot 3) / 3.2 (Boot 4 / Hibernate 7)</td>
+<td><strong>No confundir con <code>javax.persistence</code></strong>.</td>
+</tr>
+<tr>
+<td>Hibernate ORM</td>
+<td>6.6.x (Boot 3.5) / 7.x (Boot 4)</td>
+<td>Hibernate 7 trae cambios importantes (ver abajo).</td>
+</tr>
+<tr>
+<td>Spring Data JPA</td>
+<td>3.x (Boot 3) / 4.x (Boot 4)</td>
+<td><code>ListCrudRepository</code> existe desde Spring Data 3.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="el-gran-cambio-historico-por-si-ves-apuntes-viejos">El gran cambio histórico (por si ves apuntes viejos)</h3>
+<table>
+<thead>
+<tr>
+<th>Antes (antiguo / Boot 2)</th>
+<th>Ahora (Boot 3/4, 2026)</th>
+<th>Por qué</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>javax.persistence.*</code></td>
+<td><code>jakarta.persistence.*</code></td>
+<td>Java EE pasó a Jakarta EE. Cambio de paquete obligatorio desde Boot 3.</td>
+</tr>
+<tr>
+<td><code>javax.validation.*</code></td>
+<td><code>jakarta.validation.*</code></td>
+<td>Ídem.</td>
+</tr>
+<tr>
+<td>Java 8/11</td>
+<td>Java 17+</td>
+<td>Requisito de Boot 3/4 y Hibernate 7.</td>
+</tr>
+<tr>
+<td>Spring Boot 2.x</td>
+<td>Spring Boot 3.5.x / 4.x</td>
+<td>Boot 2 quedó fuera de soporte OSS.</td>
+</tr>
+<tr>
+<td>Hibernate 5.x</td>
+<td>Hibernate 6.x / 7.x</td>
+<td>Nuevo motor de queries, mejor SQL, Jakarta.</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Regla de oro:</strong> si ves <code>import javax.persistence.Entity;</code> en un ejemplo de internet, está viejo. Cámbialo a <code>jakarta.persistence.Entity</code>. La lógica es la misma, el paquete no.</p>
+</blockquote>
+<h3 id="novedades-relevantes-de-hibernate-7-jpa-32-boot-4">Novedades relevantes de Hibernate 7 / JPA 3.2 (Boot 4)</h3>
+<ul>
+<li><code>Session.save/update/saveOrUpdate/delete</code> <strong>eliminados</strong> (estaban deprecados). Usar <code>persist/merge/remove</code>.</li>
+<li><code>@Where</code>, <code>@WhereJoinTable</code>, <code>@OrderBy</code> (Hibernate), <code>@LazyCollection</code>, <code>@Proxy</code> <strong>eliminados/deprecados</strong> → usar <code>@SQLRestriction</code>, <code>@SQLJoinTableRestriction</code>, <code>@SQLOrder</code>, etc.</li>
+<li>Hibernate 7 ya no permite refrescar/bloquear entidades detached (alineado con JPA).</li>
+<li><code>StatelessSession</code> cambia comportamiento (usa 2nd level cache por defecto, batching distinto).</li>
+<li>JPA 3.2 añade: <code>getSingleResultOrNull()</code>, funciones JPQL nuevas (<code>||</code>, <code>left/right/replace/cast/id/version</code>), <code>@CheckConstraint</code>, <code>Instant/Year</code> como básicos, records como <code>@Embeddable</code>, etc.</li>
+<li><strong>Buenas noticias:</strong> la mayoría de código Spring Data JPA (<code>repository.save/findById/...</code>) <strong>no cambia</strong>.</li>
+</ul>
+<hr />
+<h2 id="3-crear-el-proyecto-y-dependencias">3. Crear el proyecto y dependencias</h2>
+<h3 id="opcion-a-spring-initializr-la-normal">Opción A: Spring Initializr (la normal)</h3>
+<p>En https://start.spring.io/ elige:
+- Project: Maven (o Gradle)
+- Language: Java
+- Spring Boot: la última estable (3.5.x si quieres máxima estabilidad/compatibilidad con apuntes; 4.x si quieres lo último)
+- Dependencies: <strong>Spring Web</strong>, <strong>Spring Data JPA</strong>, <strong>Thymeleaf</strong> (si hay vistas), <strong>Validation</strong>, driver de BD (<strong>MySQL Driver</strong> / <strong>PostgreSQL</strong> / <strong>H2</strong>), <strong>Lombok</strong> (opcional), <strong>Spring Boot DevTools</strong> (opcional).</p>
+<h3 id="opcion-b-dependencias-maven-minimas-lo-que-hacia-tu-profe-pero-actualizado">Opción B: dependencias Maven mínimas (lo que hacía tu profe, pero actualizado)</h3>
+<pre><code class="language-xml">&lt;dependencies&gt;
+    &lt;!-- Web (controladores, MVC/REST) --&gt;
+    &lt;dependency&gt;
+        &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+        &lt;artifactId&gt;spring-boot-starter-web&lt;/artifactId&gt;
+    &lt;/dependency&gt;
+
+    &lt;!-- JPA: incluye Spring Data JPA + Hibernate + transacciones --&gt;
+    &lt;dependency&gt;
+        &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+        &lt;artifactId&gt;spring-boot-starter-data-jpa&lt;/artifactId&gt;
+    &lt;/dependency&gt;
+
+    &lt;!-- Thymeleaf (si usas vistas HTML) --&gt;
+    &lt;dependency&gt;
+        &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+        &lt;artifactId&gt;spring-boot-starter-thymeleaf&lt;/artifactId&gt;
+    &lt;/dependency&gt;
+
+    &lt;!-- Driver MySQL (Boot gestiona la versión; NO pongas &lt;version&gt; a mano si no hace falta) --&gt;
+    &lt;dependency&gt;
+        &lt;groupId&gt;com.mysql&lt;/groupId&gt;
+        &lt;artifactId&gt;mysql-connector-j&lt;/artifactId&gt;
+        &lt;scope&gt;runtime&lt;/scope&gt;
+    &lt;/dependency&gt;
+
+    &lt;!-- H2 para pruebas/desarrollo rápido (opcional) --&gt;
+    &lt;dependency&gt;
+        &lt;groupId&gt;com.h2database&lt;/groupId&gt;
+        &lt;artifactId&gt;h2&lt;/artifactId&gt;
+        &lt;scope&gt;runtime&lt;/scope&gt;
+    &lt;/dependency&gt;
+
+    &lt;!-- Validación (Bean Validation / Jakarta Validation) --&gt;
+    &lt;dependency&gt;
+        &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+        &lt;artifactId&gt;spring-boot-starter-validation&lt;/artifactId&gt;
+    &lt;/dependency&gt;
+&lt;/dependencies&gt;
+</code></pre>
+<blockquote>
+<p><strong>Ojo con los apuntes viejos del profe:</strong> ponían <code>mysql-connector-java</code> con versión fija <code>8.0.21</code> y <code>spring.datasource.driver-class-name=com.mysql.jdbc.Driver</code>.<br />
+- <strong>Hoy:</strong> el artefacto es <code>mysql-connector-j</code> (coordenada nueva).<br />
+- <strong>Driver:</strong> <code>com.mysql.cj.jdbc.Driver</code> (el de <code>com.mysql.jdbc.Driver</code> es antiguo). De hecho, <strong>Spring Boot lo autodetecta</strong> por la URL, así que normalmente no hace falta poner <code>driver-class-name</code>.<br />
+- <strong>No fijes versión</strong> del driver si usas el parent de Spring Boot: Boot ya gestiona versiones compatibles.</p>
+</blockquote>
+<hr />
+<h2 id="4-configuracion-applicationyml-properties">4. Configuración: application.yml / properties</h2>
+<h3 id="ejemplo-moderno-recomendado-mysql-desarrollo">Ejemplo moderno recomendado (MySQL + desarrollo)</h3>
+<pre><code class="language-yaml">server:
+  port: 9090
+
+spring:
+  datasource:
+    url: jdbc:mysql://localhost:3306/springboot_hibernate?createDatabaseIfNotExist=true&amp;useSSL=false&amp;allowPublicKeyRetrieval=true&amp;serverTimezone=UTC
+    username: root
+    password: root
+    # driver-class-name: com.mysql.cj.jdbc.Driver  # opcional, Boot lo deduce
+
+  jpa:
+    hibernate:
+      ddl-auto: validate          # &lt;-- IMPORTANTE (ver abajo)
+    open-in-view: false           # &lt;-- IMPORTANTE (ver sección rendimiento)
+    properties:
+      hibernate:
+        format_sql: true
+        # default_batch_fetch_size: 50  # útil para mitigar N+1
+
+  sql:
+    init:
+      mode: never                 # usa Flyway/Liquibase en vez de schema.sql/data.sql en proyectos serios
+
+logging:
+  level:
+    org.hibernate.SQL: debug                 # muestra SQL
+    org.hibernate.orm.jdbc.bind: trace       # muestra parámetros (Hibernate 6+)
+    # org.hibernate.type.descriptor.sql: trace  # alternativa antigua (Boot 2/Hib5)
+</code></pre>
+<h3 id="el-ddl-auto-la-decision-mas-importante-de-configuracion">El <code>ddl-auto</code>: la decisión más importante de configuración</h3>
+<table>
+<thead>
+<tr>
+<th>Valor</th>
+<th>Qué hace</th>
+<th>¿Cuándo usarlo?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>none</code></td>
+<td>No toca el esquema</td>
+<td><strong>Producción</strong> (con migraciones).</td>
+</tr>
+<tr>
+<td><code>validate</code></td>
+<td>Comprueba que entidades encajan con tablas; si no, falla al arrancar</td>
+<td><strong>Recomendado en dev/prod</strong> junto con Flyway/Liquibase.</td>
+</tr>
+<tr>
+<td><code>update</code></td>
+<td>Intenta alterar tablas para encajar con entidades</td>
+<td>Solo experimentos locales rápidos. <strong>Peligroso</strong>: no borra columnas, no renombra bien, puede liar el esquema.</td>
+</tr>
+<tr>
+<td><code>create</code></td>
+<td>Crea el esquema al arrancar (borra lo previo según contexto)</td>
+<td>Demos/clase. <strong>Destruye datos</strong>.</td>
+</tr>
+<tr>
+<td><code>create-drop</code></td>
+<td>Crea al arrancar y borra al cerrar</td>
+<td>Tests.</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Lo que decía el profe:</strong> <code>spring.jpa.hibernate.ddl-auto=create</code> + <code>schema.sql</code>/<code>import.sql</code>.<br />
+<strong>Problema:</strong> <code>create</code> te borra y recrea: pierdes datos, y en equipo/prod es un desastre. Además <code>spring.datasource.initialization-mode=always</code> es de Boot 2; en Boot 3+ es <code>spring.sql.init.mode</code>.<br />
+<strong>Lo correcto hoy (práctica real):</strong> <code>ddl-auto: validate</code> (o <code>none</code>) + migraciones con <strong>Flyway</strong> o <strong>Liquibase</strong>. Así el esquema se versiona como código (<code>V1__init.sql</code>, <code>V2__add_email.sql</code>...).<br />
+<strong>Para clase/aprender rápido:</strong> <code>create-drop</code> con H2 está bien. Pero <strong>sábelo diferenciar</strong>: "lo uso para aprender, no para producción".</p>
+</blockquote>
+<h3 id="propiedades-de-logs-ver-el-sql-real">Propiedades de logs (ver el SQL real)</h3>
+<pre><code class="language-yaml"># Mostrar SQL (forma simple)
+spring.jpa.show-sql=true        # imprime por stdout (feo). MEJOR usar logging.level.org.hibernate.SQL=debug
+
+# Formatear SQL
+spring.jpa.properties.hibernate.format_sql=true
+
+# Estadísticas (útil para detectar N+1 contando queries)
+spring.jpa.properties.hibernate.generate_statistics=true
+</code></pre>
+<blockquote>
+<p>Consejo: en desarrollo activa SQL + bind parameters. En producción, no escupas SQL a lo loco (coste + seguridad de logs).</p>
+</blockquote>
+<hr />
+<h2 id="5-la-entidad-mapear-una-clase-java-a-una-tabla">5. La Entidad: mapear una clase Java a una tabla</h2>
+<h3 id="ejemplo-base-actualizado-con-buenas-practicas">Ejemplo base (actualizado, con buenas prácticas)</h3>
+<pre><code class="language-java">package com.ejemplo.app.entity;
+
+import jakarta.persistence.*;          // &lt;-- JAKARTA, no javax
+import java.util.HashSet;
+import java.util.Set;
+
+@Entity
+@Table(name = &quot;profesor&quot;)
+public class Profesor {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY) // MySQL autoincrement
+    @Column(name = &quot;id_profesor&quot;)
+    private Long id;
+
+    @Column(name = &quot;nickname&quot;, nullable = false, length = 40, unique = true)
+    private String username;
+
+    @Column(name = &quot;nombre&quot;, nullable = false, length = 40)
+    private String nombre;
+
+    @Column(name = &quot;apellidos&quot;, length = 40)
+    private String apellidos;
+
+    // Constructor vacío PROTEGIDO: JPA lo necesita, pero no quieres que nadie lo use a lo loco
+    protected Profesor() { }
+
+    public Profesor(String username, String nombre, String apellidos) {
+        this.username = username;
+        this.nombre = nombre;
+        this.apellidos = apellidos;
+    }
+
+    // Getters (y setters solo los que tengan sentido de negocio)
+    public Long getId() { return id; }
+    public String getUsername() { return username; }
+    public String getNombre() { return nombre; }
+    public String getApellidos() { return apellidos; }
+}
+</code></pre>
+<h3 id="anotaciones-basicas-las-que-caen-siempre">Anotaciones básicas (las que caen siempre)</h3>
+<table>
+<thead>
+<tr>
+<th>Anotación</th>
+<th>Qué hace</th>
+<th>Nota</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>@Entity</code></td>
+<td>Marca la clase como entidad persistente</td>
+<td>Obligatoria.</td>
+</tr>
+<tr>
+<td><code>@Table(name="...")</code></td>
+<td>Nombre de la tabla + constraints de unicidad</td>
+<td><strong>Opcional</strong>. Si no se pone, usa el nombre de la clase. Útil cuando el nombre difiere.</td>
+</tr>
+<tr>
+<td><code>@Id</code></td>
+<td>Clave primaria</td>
+<td>Obligatoria.</td>
+</tr>
+<tr>
+<td><code>@GeneratedValue</code></td>
+<td>Cómo se genera el id</td>
+<td>Ver estrategias abajo.</td>
+</tr>
+<tr>
+<td><code>@Column(...)</code></td>
+<td>Mapea columna (nombre, nullable, unique, length...)</td>
+<td><strong>Opcional</strong>. Si no se pone, usa el nombre del atributo.</td>
+</tr>
+<tr>
+<td><code>@Transient</code></td>
+<td>No se persiste en BD</td>
+<td>Para campos calculados/temporales.</td>
+</tr>
+<tr>
+<td><code>@Enumerated(EnumType.STRING)</code></td>
+<td>Guarda enum como texto</td>
+<td><strong>Usa STRING siempre</strong>.</td>
+</tr>
+<tr>
+<td><code>@Lob</code></td>
+<td>CLOB/BLOB para textos/binarios grandes</td>
+<td>Cuidado con rendimiento.</td>
+</tr>
+<tr>
+<td><code>@Embedded</code> / <code>@Embeddable</code></td>
+<td>Objeto valor incrustado en la misma tabla</td>
+<td>No crea tabla nueva.</td>
+</tr>
+<tr>
+<td><code>@EmbeddedId</code></td>
+<td>Clave primaria compuesta como objeto</td>
+<td>La clase PK debe ser <code>@Embeddable</code> y definir <code>equals/hashCode</code>.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="sobre-table-y-column-matizacion-del-profe-correcta">Sobre <code>@Table</code> y <code>@Column</code> (matización del profe — CORRECTA)</h3>
+<blockquote>
+<p>"Son optativos @Table, @Column y @JoinColumn, pueden no ponerse y entonces usa nombres basados en los atributos o nombre de clase."</p>
+</blockquote>
+<p>Cierto. Ponlos cuando: el nombre de BD difiere, necesitas constraints (<code>nullable=false</code>, <code>unique=true</code>, <code>length</code>), o quieres que el esquema generado sea explícito. No pongas anotaciones por deporte.</p>
+<h3 id="generatedvalue-estrategias"><code>@GeneratedValue</code>: estrategias</h3>
+<pre><code class="language-java">@Id
+@GeneratedValue(strategy = GenerationType.IDENTITY) // autoincrement de MySQL
+private Long id;
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Estrategia</th>
+<th>Cómo funciona</th>
+<th>Cuándo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>IDENTITY</code></td>
+<td>Autoincrement de la BD (<code>AUTO_INCREMENT</code>)</td>
+<td>MySQL/MariaDB. Sencillo. <strong>PERO</strong>: desactiva el batching de inserts JDBC (necesita el id al instante).</td>
+</tr>
+<tr>
+<td><code>SEQUENCE</code></td>
+<td>Usa una secuencia de BD</td>
+<td>PostgreSQL/Oracle. <strong>Recomendada en general</strong>; permite batching con <code>allocationSize</code>.</td>
+</tr>
+<tr>
+<td><code>TABLE</code></td>
+<td>Tabla auxiliar que simula secuencia</td>
+<td>Portátil pero lenta. Evítala si puedes.</td>
+</tr>
+<tr>
+<td><code>AUTO</code></td>
+<td>Hibernate elige</td>
+<td>Antes era cómodo; hoy mejor ser explícito para saber qué pasa.</td>
+</tr>
+<tr>
+<td><code>UUID</code> (JPA 3.1+)</td>
+<td>UUID generado</td>
+<td>Útil para ids distribuidos; ojo con índices (UUID aleatorio fragmenta índices).</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Consejo 2026:</strong> con PostgreSQL usa <code>SEQUENCE</code>. Con MySQL <code>IDENTITY</code> es lo habitual en clase; si te importa rendimiento de inserts masivos, hay alternativas (UUID, o secuencias emuladas). No te obsesiones: para una app de clase, <code>IDENTITY</code> va perfecto.</p>
+</blockquote>
+<h3 id="reglas-que-la-entidad-debe-cumplir">Reglas que la entidad debe cumplir</h3>
+<ul>
+<li>Constructor sin argumentos (al menos <code>protected</code>). JPA lo usa por reflexión.</li>
+<li><code>@Id</code> obligatorio.</li>
+<li>La clase <strong>no debería ser <code>final</code></strong> (Hibernate crea proxies para lazy loading).</li>
+<li><strong>No uses <code>@Data</code> de Lombok a ciegas</strong> sobre entidades: genera <code>equals/hashCode/toString</code> sobre todos los campos, rompe proxies y colecciones lazy. Si usas Lombok, prefiere <code>@Getter @Setter</code> y define <code>equals/hashCode</code> con cuidado (o solo por id de negocio).</li>
+<li><strong>No implementes <code>Serializable</code> "por si acaso"</strong> (matización del profe: <em>"Ya no es necesario implementar Serializable..."</em>). Solo si realmente vas a serializar la entidad fuera de la sesión (caché distribuida, sesión HTTP, etc.). Para JPA normal, sobra.</li>
+</ul>
+<h3 id="equals-y-hashcode-en-entidades-detalle-que-evita-bugs-raros"><code>equals()</code> y <code>hashCode()</code> en entidades (detalle que evita bugs raros)</h3>
+<ul>
+<li>No los bases en el <code>id</code> autogenerado si la entidad aún no se ha guardado (el id es <code>null</code> y cambia al persistir).</li>
+<li>Opciones sanas: (a) clave de negocio inmutable (<code>@NaturalId</code> como un email único), (b) un id asignado manualmente (UUID), (c) igualdad por identidad/constante controlada. Para clase, lo más práctico es no liarse: si metes entidades en <code>Set</code>, usa una clave de negocio estable.</li>
+</ul>
+<h3 id="enums-string-siempre">Enums: STRING, siempre</h3>
+<pre><code class="language-java">public enum EstadoPedido { NUEVO, ENVIADO, CANCELADO }
+
+@Enumerated(EnumType.STRING)   // guarda &quot;NUEVO&quot;
+@Column(name = &quot;estado&quot;)
+private EstadoPedido estado;
+</code></pre>
+<blockquote>
+<p><strong>Nunca <code>EnumType.ORDINAL</code></strong> (el defecto): guarda la posición (0,1,2...). Si mañana reordenas el enum o metes uno en medio, corrompes los datos en silencio. Esto es un clásico de "funcionaba en mi máquina".</p>
+</blockquote>
+<h3 id="fechas-modernas-java-8-jakarta">Fechas modernas (Java 8+ / Jakarta)</h3>
+<pre><code class="language-java">private LocalDate fechaNacimiento;   // DATE
+private LocalDateTime creadoEn;      // TIMESTAMP (sin zona)
+private Instant creadoEnUtc;         // TIMESTAMP en UTC (recomendado para auditoría)
+</code></pre>
+<blockquote>
+<p>Ya no necesitas <code>@Temporal</code> para <code>java.time.*</code> (<code>LocalDate</code>, <code>LocalDateTime</code>, <code>Instant</code>...). <code>@Temporal</code> era para el viejo <code>java.util.Date</code>/<code>Calendar</code>. Si ves <code>@Temporal</code> en apuntes viejos, es de la era <code>java.util.Date</code>.</p>
+</blockquote>
+<hr />
+<h2 id="6-relaciones-11-1n-nm">6. Relaciones: 1:1, 1:N, N:M</h2>
+<p>Esta es la parte que más confunde. El truco: <strong>piensa en el dueño de la relación (owning side)</strong> y en quién tiene la foreign key.</p>
+<h3 id="regla-mental">Regla mental</h3>
+<ul>
+<li>La FK física está en <strong>una tabla</strong>. El lado que mapea esa FK es el <strong>dueño (owner)</strong>.</li>
+<li><code>mappedBy</code> va en el lado <strong>inverso</strong> (el que NO tiene la FK). <code>mappedBy</code> = "el dueño es el campo X del otro lado".</li>
+<li><code>@JoinColumn</code> va en el lado <strong>dueño</strong> (donde está la FK).</li>
+</ul>
+<h3 id="61-onetomany-manytoone-la-mas-comun-profesor-1n-email">6.1 OneToMany / ManyToOne (la más común: Profesor 1:N Email)</h3>
+<p>Modelo: un profesor tiene muchos emails; un email pertenece a un profesor.</p>
+<pre><code class="language-java">@Entity
+@Table(name = &quot;profesor&quot;)
+public class Profesor {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = &quot;id_profesor&quot;)
+    private Long id;
+
+    private String nombre;
+
+    // LADO INVERSO (no tiene la FK). &quot;mappedBy&quot; apunta al campo 'profesor' en Email.
+    @OneToMany(mappedBy = &quot;profesor&quot;, cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set&lt;Email&gt; emails = new HashSet&lt;&gt;();
+
+    protected Profesor() {}
+    public Profesor(String nombre) { this.nombre = nombre; }
+
+    // Helpers para mantener ambos lados sincronizados (MUY RECOMENDADO)
+    public void addEmail(Email email) {
+        emails.add(email);
+        email.setProfesor(this);
+    }
+    public void removeEmail(Email email) {
+        emails.remove(email);
+        email.setProfesor(null);
+    }
+
+    public Long getId() { return id; }
+    public String getNombre() { return nombre; }
+    public Set&lt;Email&gt; getEmails() { return emails; }
+}
+</code></pre>
+<pre><code class="language-java">@Entity
+@Table(name = &quot;email&quot;)
+public class Email {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = &quot;id_email&quot;)
+    private Long id;
+
+    @Column(name = &quot;direccion_email&quot;, nullable = false, unique = true, length = 100)
+    private String direccion;
+
+    // LADO DUEÑO (aquí está la FK id_profesor)
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = &quot;id_profesor&quot;, nullable = false)
+    private Profesor profesor;
+
+    protected Email() {}
+    public Email(String direccion) { this.direccion = direccion; }
+
+    public Long getId() { return id; }
+    public String getDireccion() { return direccion; }
+    public Profesor getProfesor() { return profesor; }
+    void setProfesor(Profesor profesor) { this.profesor = profesor; } // package-private
+}
+</code></pre>
+<p><strong>Puntos que debes recordar sí o sí:</strong></p>
+<ol>
+<li><strong><code>@ManyToOne</code> es el dueño</strong> (tiene la FK). Ponle <code>fetch = FetchType.LAZY</code>.</li>
+<li><strong><code>@OneToMany(mappedBy=...)</code> es el inverso</strong>. El valor de <code>mappedBy</code> es el nombre del <strong>atributo Java</strong> en el otro lado (<code>profesor</code>), no el nombre de la columna.</li>
+<li><strong>Sin <code>mappedBy</code></strong> en un <code>@OneToMany</code> unidireccional, Hibernate crea una <strong>tabla de unión extra</strong> (sorpresa desagradable). Si quieres 1:N bidireccional, usa <code>mappedBy</code>.</li>
+<li><strong>Mantén ambos lados sincronizados</strong> con helpers (<code>addEmail/removeEmail</code>). Si solo seteas un lado, el contexto de persistencia puede quedar inconsistente hasta el flush.</li>
+<li><strong><code>orphanRemoval = true</code></strong>: si quitas un email de la colección del profesor, se borra de la BD. Útil para "composición" (el hijo no tiene sentido sin el padre).</li>
+<li><strong><code>cascade</code> NO es solo para borrar</strong> (matización del profe: correcta). <code>CascadeType.ALL</code> incluye PERSIST, MERGE, REMOVE, REFRESH, DETACH. Úsalo con cabeza (normalmente en composiciones reales padre-hijo).</li>
+</ol>
+<blockquote>
+<p><strong>Sobre List vs Set (matización del profe):</strong> "List en vez de Set si queremos ordenación en nuestro código". Cierto, pero ojo: un <code>@OneToMany</code> con <code>List</code> y sin <code>@OrderColumn</code> puede comportarse raro en ciertas operaciones; y dos colecciones <code>List</code> con fetch join simultáneo provocan <code>MultipleBagFetchException</code>. Para colecciones "sin orden especial", <code>Set</code> suele ser más seguro. Si necesitas orden, usa <code>@OrderBy("direccion ASC")</code> o <code>@OrderColumn</code>.</p>
+</blockquote>
+<h3 id="62-manytoone-solo-el-lado-que-mas-usaras">6.2 ManyToOne solo (el lado que más usarás)</h3>
+<p>En la práctica, muchas veces modelas solo el <code>@ManyToOne</code> (desde el hijo) y ya. Es simple y suficiente:</p>
+<pre><code class="language-java">@ManyToOne(fetch = FetchType.LAZY)
+@JoinColumn(name = &quot;id_profesor&quot;)
+private Profesor profesor;
+</code></pre>
+<blockquote>
+<p><strong>Default peligroso:</strong> <code>@ManyToOne</code> y <code>@OneToOne</code> son <strong>EAGER por defecto</strong> según JPA. Eso significa que al cargar un Email te trae el Profesor (y lo que cuelgue de él) automáticamente. <strong>Cámbialo siempre a LAZY</strong> y trae lo que necesites con fetch join/EntityGraph.</p>
+</blockquote>
+<h3 id="63-onetoone-profesor-11-imagen">6.3 OneToOne (Profesor 1:1 Imagen)</h3>
+<pre><code class="language-java">@Entity
+public class Profesor {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @OneToOne(mappedBy = &quot;profesor&quot;, cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    private Imagen imagen;
+}
+
+@Entity
+public class Imagen {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = &quot;id_profesor&quot;, unique = true)
+    private Profesor profesor;
+
+    @Lob
+    private byte[] datos;
+}
+</code></pre>
+<blockquote>
+<p>Ojo: <code>@OneToOne</code> LAZY en el lado inverso (el que tiene <code>mappedBy</code>) puede no ser lazy real con proxies en ciertos casos (proxy sin FK). La forma más fiable: hacer dueño al lado que realmente consultes, o usar <code>@MapsId</code> / bytecode enhancement. Para clase, conócelo como advertencia.</p>
+</blockquote>
+<h3 id="64-manytomany-profesor-nm-modulo">6.4 ManyToMany (Profesor N:M Modulo)</h3>
+<pre><code class="language-java">@Entity
+public class Profesor {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @ManyToMany
+    @JoinTable(
+        name = &quot;profesor_modulo&quot;,
+        joinColumns = @JoinColumn(name = &quot;id_profesor&quot;),
+        inverseJoinColumns = @JoinColumn(name = &quot;id_modulo&quot;)
+    )
+    private Set&lt;Modulo&gt; modulos = new HashSet&lt;&gt;();
+}
+
+@Entity
+public class Modulo {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @ManyToMany(mappedBy = &quot;modulos&quot;)
+    private Set&lt;Profesor&gt; profesores = new HashSet&lt;&gt;();
+}
+</code></pre>
+<blockquote>
+<p><strong>Consejo real 2026:</strong> <code>@ManyToMany</code> está bien para casos simples (etiquetas, roles básicos). Pero en cuanto la tabla intermedia necesite columnas extra (fecha de alta, nota, etc.) o quieras control fino, <strong>rompe el ManyToMany en dos <code>@OneToMany</code> + una entidad intermedia</strong> (por ejemplo <code>Matricula</code>). Es más verboso pero muchísimo más flexible. Muchos devs senior evitan <code>@ManyToMany</code> por esto.</p>
+</blockquote>
+<h3 id="65-herencia-por-si-la-ves">6.5 Herencia (por si la ves)</h3>
+<table>
+<thead>
+<tr>
+<th>Estrategia</th>
+<th>Cómo lo guarda</th>
+<th>Cuándo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SINGLE_TABLE</code> (default)</td>
+<td>Una tabla con columna discriminadora</td>
+<td>Simple y rápida. Columnas de subclases quedan nullable.</td>
+</tr>
+<tr>
+<td><code>JOINED</code></td>
+<td>Tabla por clase, unidas por JOIN</td>
+<td>Modelo normalizado, más JOINs.</td>
+</tr>
+<tr>
+<td><code>TABLE_PER_CLASS</code></td>
+<td>Tabla completa por clase concreta</td>
+<td>Suele dar problemas con polimorfismo/UNION. Poco recomendada.</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-java">@Entity
+@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
+@DiscriminatorColumn(name = &quot;tipo&quot;)
+public abstract class Persona { @Id @GeneratedValue private Long id; }
+
+@Entity
+@DiscriminatorValue(&quot;PROF&quot;)
+public class Profesor extends Persona { private String especialidad; }
+</code></pre>
+<h3 id="66-cascadas-y-orphanremoval-resumen-que-salva-vidas">6.6 Cascadas y orphanRemoval (resumen que salva vidas)</h3>
+<table>
+<thead>
+<tr>
+<th>Opción</th>
+<th>Efecto</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CascadeType.PERSIST</code></td>
+<td>Al guardar padre, guarda hijos nuevos.</td>
+</tr>
+<tr>
+<td><code>CascadeType.MERGE</code></td>
+<td>Al mergear padre, mergea hijos.</td>
+</tr>
+<tr>
+<td><code>CascadeType.REMOVE</code></td>
+<td>Al borrar padre, borra hijos.</td>
+</tr>
+<tr>
+<td><code>CascadeType.REFRESH/DETACH</code></td>
+<td>Propaga refresh/detach.</td>
+</tr>
+<tr>
+<td><code>CascadeType.ALL</code></td>
+<td>Todo lo anterior.</td>
+</tr>
+<tr>
+<td><code>orphanRemoval=true</code></td>
+<td>Si quitas un hijo de la colección, se hace <code>DELETE</code> del hijo.</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>Úsalo en relaciones de <strong>composición</strong> (Pedido -&gt; LineasPedido). NO lo uses a lo loco en relaciones compartidas (un <code>Modulo</code> lo comparten varios profesores: borrar un profesor no debe borrar el módulo).</p>
+</blockquote>
+<hr />
+<h2 id="7-repositorios-la-capa-de-acceso-a-datos">7. Repositorios: la capa de acceso a datos</h2>
+<h3 id="la-idea">La idea</h3>
+<p>Defines una <strong>interfaz</strong>. Spring Data crea la implementación en runtime. Sin escribir SQL para lo básico.</p>
+<pre><code class="language-java">package com.ejemplo.app.repository;
+
+import com.ejemplo.app.entity.Profesor;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface ProfesorRepository extends JpaRepository&lt;Profesor, Long&gt; {
+    // ya tienes save, findById, findAll, deleteById, count, existsById...
+}
+</code></pre>
+<p>Eso es todo. Spring detecta la interfaz (porque extiende un repositorio Spring Data y está bajo el paquete principal) y crea el bean.</p>
+<h3 id="cual-interfaz-extender">¿Cuál interfaz extender?</h3>
+<table>
+<thead>
+<tr>
+<th>Interfaz</th>
+<th>Qué aporta</th>
+<th>Cuándo usarla</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Repository&lt;T,ID&gt;</code></td>
+<td>Nada, solo marcador</td>
+<td>Si quieres exponer SOLO los métodos que declares a mano (API mínima).</td>
+</tr>
+<tr>
+<td><code>CrudRepository&lt;T,ID&gt;</code></td>
+<td>CRUD básico (<code>save</code>, <code>findById</code>, <code>findAll</code> devuelve <code>Iterable</code>...)</td>
+<td>CRUD simple.</td>
+</tr>
+<tr>
+<td><code>ListCrudRepository&lt;T,ID&gt;</code></td>
+<td>Como Crud pero <code>findAll</code> devuelve <code>List</code></td>
+<td>Más cómodo que CrudRepository. (Spring Data 3+)</td>
+</tr>
+<tr>
+<td><code>PagingAndSortingRepository&lt;T,ID&gt;</code></td>
+<td>Paginación y ordenación</td>
+<td>Cuando necesitas paginar.</td>
+</tr>
+<tr>
+<td><code>ListPagingAndSortingRepository&lt;T,ID&gt;</code></td>
+<td>Igual pero con <code>List</code></td>
+<td>Ídem, más cómodo.</td>
+</tr>
+<tr>
+<td><code>JpaRepository&lt;T,ID&gt;</code></td>
+<td>Todo lo anterior + extras JPA (<code>flush</code>, <code>saveAndFlush</code>, <code>deleteAllInBatch</code>...)</td>
+<td><strong>La opción por defecto en apps JPA</strong>.</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Recomendación práctica 2026:</strong>
+- Usa <code>JpaRepository</code> por defecto: es lo que todo el mundo espera y no cuesta nada.
+- Usa <code>ListCrudRepository</code>/<code>CrudRepository</code> si quieres ser minimalista o no acoplarte a JPA.
+- Usa <code>Repository</code> + métodos declarados si quieres un repositorio de solo lectura / API muy cerrada.</p>
+<p>El debate "CrudRepository vs JpaRepository" importa menos de lo que parece: <code>JpaRepository</code> ya extiende lo que necesitas. Lo importante es <strong>no meter lógica de negocio en el repo</strong> y <strong>no abusar de <code>deleteAllInBatch</code> sin entender cascadas</strong>.</p>
+</blockquote>
+<h3 id="detalle-fino-profes-vs-realidad">Detalle fino (profes vs realidad)</h3>
+<p>Tus apuntes de profe dicen: "JpaRepository tiene más funcionalidades y hereda de las otras dos, si no necesitasemos toda esas funciones podría bastarnos con CrudRepository". Correcto. En Spring Data 3+ la jerarquía se reorganizó (<code>ListCrudRepository</code>/<code>ListPagingAndSortingRepository</code>), pero la idea es la misma. <code>JpaRepository</code> sigue siendo el "todo incluido" de JPA.</p>
+<h3 id="repository-en-la-interfaz">¿<code>@Repository</code> en la interfaz?</h3>
+<p>No hace falta en la interfaz: Spring Data la detecta por tipo. Sí lo verás en DAOs manuales (<code>@Repository</code> sobre una clase) para que Spring la detecte y traduzca excepciones de persistencia a <code>DataAccessException</code>.</p>
+<h3 id="ejemplo-realista">Ejemplo realista</h3>
+<pre><code class="language-java">public interface ProfesorRepository extends JpaRepository&lt;Profesor, Long&gt; {
+    Optional&lt;Profesor&gt; findByUsername(String username);
+    List&lt;Profesor&gt; findByNombreContainingIgnoreCase(String nombre);
+    boolean existsByUsername(String username);
+}
+</code></pre>
+<hr />
+<h2 id="8-consultas-derived-queries-jpql-sql-nativo-paginacion">8. Consultas: derived queries, JPQL, SQL nativo, paginación</h2>
+<h3 id="81-derived-query-methods-consultas-por-nombre-de-metodo">8.1 Derived Query Methods (consultas por nombre de método)</h3>
+<p>Spring lee el nombre del método y genera la consulta. Se validan al arrancar (si te equivocas, falla pronto).</p>
+<pre><code class="language-java">// SELECT p FROM Profesor p WHERE p.apellidos = ?1
+List&lt;Profesor&gt; findByApellidos(String apellidos);
+
+// ... WHERE p.nombre = ?1 AND p.apellidos = ?2
+List&lt;Profesor&gt; findByNombreAndApellidos(String nombre, String apellidos);
+
+// ... WHERE upper(p.nombre) like upper(%?1%)
+List&lt;Profesor&gt; findByNombreContainingIgnoreCase(String trozo);
+
+// ... ORDER BY p.apellidos DESC
+List&lt;Profesor&gt; findByNombreOrderByApellidosDesc(String nombre);
+
+// existencia / conteo / borrado
+boolean existsByUsername(String username);
+long countByApellidos(String apellidos);
+long deleteByUsername(String username); // ¡ojo! requiere transacción
+</code></pre>
+<p><strong>Regla práctica:</strong> si el nombre tiene más de 3-4 condiciones, se vuelve ilegible. Pasa a <code>@Query</code>.</p>
+<h3 id="82-query-con-jpql-la-recomendada-cuando-el-nombre-queda-feo">8.2 <code>@Query</code> con JPQL (la recomendada cuando el nombre queda feo)</h3>
+<p>JPQL trabaja con <strong>entidades y atributos Java</strong>, no con tablas/columnas.</p>
+<pre><code class="language-java">public interface ProfesorRepository extends JpaRepository&lt;Profesor, Long&gt; {
+
+    @Query(&quot;SELECT p FROM Profesor p WHERE p.apellidos = :apellidos&quot;)
+    List&lt;Profesor&gt; buscarPorApellidos(@Param(&quot;apellidos&quot;) String apellidos);
+
+    @Query(&quot;SELECT p FROM Profesor p JOIN FETCH p.emails WHERE p.id = :id&quot;)
+    Optional&lt;Profesor&gt; findWithEmails(@Param(&quot;id&quot;) Long id);
+
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query(&quot;UPDATE Profesor p SET p.nombre = :nombre WHERE p.id = :id&quot;)
+    int actualizarNombre(@Param(&quot;id&quot;) Long id, @Param(&quot;nombre&quot;) String nombre);
+}
+</code></pre>
+<p>Notas:
+- <code>@Modifying</code> es obligatorio para <code>UPDATE/DELETE</code> con <code>@Query</code>.
+- Las queries de modificación saltan el contexto de persistencia: usa <code>clearAutomatically</code> si vas a seguir usando entidades en la misma transacción.
+- JPQL se valida al arrancar (ventaja sobre SQL nativo).</p>
+<h3 id="83-sql-nativo">8.3 SQL nativo</h3>
+<pre><code class="language-java">@Query(value = &quot;SELECT * FROM profesor WHERE apellidos = :apellidos&quot;, nativeQuery = true)
+List&lt;Profesor&gt; buscarNativo(@Param(&quot;apellidos&quot;) String apellidos);
+</code></pre>
+<p>Úsalo cuando necesitas algo específico del motor (funciones, CTEs, hints). Desventaja: no se valida contra el modelo de entidades al arrancar y acoplas a la BD.</p>
+<h3 id="84-paginacion-y-ordenacion-importante-en-la-vida-real">8.4 Paginación y ordenación (importante en la vida real)</h3>
+<pre><code class="language-java">Page&lt;Profesor&gt; findByApellidos(String apellidos, Pageable pageable);
+
+// uso:
+Pageable pageable = PageRequest.of(0, 20, Sort.by(&quot;apellidos&quot;).ascending());
+Page&lt;Profesor&gt; page = repo.findByApellidos(&quot;López&quot;, pageable);
+</code></pre>
+<blockquote>
+<p>Nunca hagas <code>findAll()</code> y filtres en memoria si la tabla puede crecer. Pagina en BD.</p>
+</blockquote>
+<h3 id="85-proyecciones-dto-para-no-traer-la-entidad-entera">8.5 Proyecciones DTO (para no traer la entidad entera)</h3>
+<p>Cuando solo necesitas algunos campos (listados, APIs), no cargues la entidad completa.</p>
+<pre><code class="language-java">// Java record como DTO (ideal, inmutable)
+public record ProfesorResumen(Long id, String nombre, String apellidos) {}
+
+public interface ProfesorRepository extends JpaRepository&lt;Profesor, Long&gt; {
+    @Query(&quot;SELECT new com.ejemplo.app.dto.ProfesorResumen(p.id, p.nombre, p.apellidos) FROM Profesor p&quot;)
+    List&lt;ProfesorResumen&gt; findAllResumen();
+
+    // Proyección por interfaz (Spring genera proxy)
+    interface SoloNombre { String getNombre(); String getApellidos(); }
+    List&lt;SoloNombre&gt; findByApellidos(String apellidos);
+}
+</code></pre>
+<p>Proyecciones = menos datos, menos memoria, menos sorpresas lazy.</p>
+<hr />
+<h2 id="9-servicio-transacciones-donde-vive-la-logica-de-negocio">9. Servicio + transacciones: donde vive la lógica de negocio</h2>
+<h3 id="por-que-una-capa-de-servicio">¿Por qué una capa de servicio?</h3>
+<ul>
+<li>Centraliza reglas de negocio.</li>
+<li>Define la <strong>frontera transaccional</strong> (lo que se hace "todo o nada").</li>
+<li>El controlador no debería hablar con el repositorio directamente en apps medianas.</li>
+</ul>
+<h3 id="ejemplo">Ejemplo</h3>
+<pre><code class="language-java">package com.ejemplo.app.service;
+
+import com.ejemplo.app.entity.Profesor;
+import com.ejemplo.app.repository.ProfesorRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+
+@Service
+public class ProfesorService {
+
+    private final ProfesorRepository profesorRepository; // final = inmutable
+
+    // Inyección por constructor (recomendada). Sin @Autowired si solo hay 1 constructor.
+    public ProfesorService(ProfesorRepository profesorRepository) {
+        this.profesorRepository = profesorRepository;
+    }
+
+    @Transactional(readOnly = true)
+    public List&lt;Profesor&gt; listarProfesores() {
+        return profesorRepository.findAll();
+    }
+
+    @Transactional(readOnly = true)
+    public Profesor obtenerProfesor(Long id) {
+        return profesorRepository.findById(id)
+                .orElseThrow(() -&gt; new IllegalArgumentException(&quot;Profesor no encontrado: &quot; + id));
+    }
+
+    @Transactional  // read-write por defecto
+    public Profesor crear(Profesor profesor) {
+        return profesorRepository.save(profesor);
+    }
+
+    @Transactional
+    public void cambiarNombre(Long id, String nuevoNombre) {
+        Profesor p = obtenerProfesor(id); // entidad MANAGED dentro de la tx
+        p.setNombre(nuevoNombre);
+        // NO hace falta save(): dirty checking lo persiste al hacer commit
+    }
+}
+</code></pre>
+<h3 id="reglas-de-oro-de-transactional">Reglas de oro de <code>@Transactional</code></h3>
+<ol>
+<li><strong>Ponla en la capa de servicio</strong>, no en el controlador ni (normalmente) en el repositorio.</li>
+<li><strong><code>readOnly = true</code></strong> en métodos de lectura: Hibernate evita dirty checking, puede optimizar, y algunos drivers/routing la usan.</li>
+<li><strong>Funciona por proxy Spring</strong>: solo aplica en métodos <code>public</code> llamados <strong>desde fuera</strong> del bean. Llamada interna <code>this.otroMetodoTx()</code> se salta la transacción (clásico bug).</li>
+<li><strong>Rollback por defecto</strong>: solo con excepciones <code>RuntimeException</code>/<code>Error</code>. Si quieres rollback con checked exception: <code>@Transactional(rollbackFor = Exception.class)</code>.</li>
+<li><strong>Mantén la transacción corta</strong>. No hagas llamadas HTTP externas dentro de una tx abierta.</li>
+<li><strong><code>@Transactional</code> en métodos privados se ignora</strong> (proxy). No lo hagas.</li>
+<li>Sin tx explícita, Spring Data abre una mini-tx por operación de repo; funciona, pero para una operación de negocio con varios pasos necesitas la tx en el servicio.</li>
+</ol>
+<blockquote>
+<p>El profe dijo: "@Autowired necesario cuando están en paquetes distintos..." — matiz: lo importante es que los paquetes cuelguen del paquete principal (para el component scan). Y aun así, mejor constructor que <code>@Autowired</code> en campo.</p>
+</blockquote>
+<h3 id="dirty-checking-magia-util">Dirty checking (magia útil)</h3>
+<p>Dentro de una transacción, una entidad cargada está <strong>managed</strong>. Si cambias un campo, al hacer commit Hibernate detecta el cambio y hace el <code>UPDATE</code> solo. No necesitas llamar a <code>save()</code> para actualizar una entidad ya gestionada.</p>
+<p><code>save()</code> sí es necesario para <strong>nuevas</strong> entidades (persist) o para re-adjuntar una detached (merge).</p>
+<hr />
+<h2 id="10-rendimiento-n1-fetch-proyecciones-osiv">10. Rendimiento: N+1, fetch, proyecciones, OSIV</h2>
+<p>Esta sección es la que separa "me funciona en clase" de "me funciona en producción".</p>
+<h3 id="101-el-problema-n1">10.1 El problema N+1</h3>
+<p>Cargas 20 profesores y luego accedes a <code>profesor.getEmails()</code> de cada uno:
+- 1 query para profesores
+- 20 queries para los emails (una por profesor) = <strong>21 queries</strong>. Con 1000, 1001.</p>
+<p>Eso es N+1. Con pocos datos no lo notas; con datos reales, tu app llora.</p>
+<h3 id="102-soluciones-de-mejor-a-mas-situacional">10.2 Soluciones (de mejor a más situacional)</h3>
+<p><strong>A) <code>JOIN FETCH</code> en JPQL</strong> (cuando siempre necesitas la relación)</p>
+<pre><code class="language-java">@Query(&quot;SELECT p FROM Profesor p JOIN FETCH p.emails WHERE p.id = :id&quot;)
+Optional&lt;Profesor&gt; findConEmails(@Param(&quot;id&quot;) Long id);
+</code></pre>
+<p><strong>B) <code>@EntityGraph</code></strong> (mismo efecto, sin escribir JPQL; genial para derived queries)</p>
+<pre><code class="language-java">@EntityGraph(attributePaths = {&quot;emails&quot;})
+List&lt;Profesor&gt; findAllBy(); // o sobreescribes findAll
+
+@EntityGraph(attributePaths = {&quot;emails&quot;, &quot;modulos&quot;})
+Optional&lt;Profesor&gt; findWithEmailsAndModulosById(Long id);
+</code></pre>
+<p><strong>C) Batch fetching</strong> (red de seguridad global)</p>
+<pre><code class="language-yaml">spring:
+  jpa:
+    properties:
+      hibernate:
+        default_batch_fetch_size: 50
+</code></pre>
+<p>Convierte N+1 en ~N/50+1 queries. No es tan perfecto como fetch join, pero arregla mucho con una línea.</p>
+<p><strong>D) Proyecciones DTO</strong> (la mejor para listados de solo lectura)
+No cargues entidades si solo vas a mostrar 3 columnas.</p>
+<p><strong>E) <code>@BatchSize</code> en la colección</strong> (local)</p>
+<pre><code class="language-java">@BatchSize(size = 20)
+@OneToMany(mappedBy = &quot;profesor&quot;)
+private Set&lt;Email&gt; emails;
+</code></pre>
+<h3 id="103-reglas-de-fetch">10.3 Reglas de fetch</h3>
+<ul>
+<li><code>@ManyToOne</code> / <code>@OneToOne</code> → pon <code>fetch = FetchType.LAZY</code> (el default es EAGER, mala idea).</li>
+<li><code>@OneToMany</code> / <code>@ManyToMany</code> → ya son LAZY por defecto (bien), pero entonces <strong>carga lo que necesites explícitamente</strong>.</li>
+<li>No pongas todo EAGER "para que no falle". Eso solo mueve el problema a "carga media base de datos en cada <code>findById</code>".</li>
+</ul>
+<h3 id="104-open-session-in-view-osiv-apagalo">10.4 Open Session In View (OSIV): apágalo</h3>
+<pre><code class="language-yaml">spring.jpa.open-in-view: false
+</code></pre>
+<ul>
+<li>Por defecto Spring Boot lo trae <code>true</code> y te avisa con warning.</li>
+<li>Con <code>true</code>, la sesión de Hibernate sigue abierta durante la vista/serialización JSON, lo que <strong>oculta</strong> <code>LazyInitializationException</code> y dispara queries a escondidas en la capa web.</li>
+<li>Con <code>false</code>, si accedes a una relación lazy fuera de tx, falla rápido (bien: te obliga a hacer el fetch correcto en el servicio).</li>
+<li><strong>Recomendación:</strong> desactívalo y carga explícitamente lo que necesites.</li>
+</ul>
+<h3 id="105-como-detectar-n1">10.5 Cómo detectar N+1</h3>
+<ul>
+<li>Activa <code>logging.level.org.hibernate.SQL=debug</code> y mira si se repiten queries iguales.</li>
+<li>Activa <code>hibernate.generate_statistics=true</code> y comprueba el conteo de statements.</li>
+<li>Tests con <code>@DataJpaTest</code> + contador de queries.</li>
+<li>En prod: métricas (Micrometer/HikariCP/Actuator).</li>
+</ul>
+<hr />
+<h2 id="11-tabla-antes-ahora-por-que">11. Tabla "antes / ahora / por qué"</h2>
+<table>
+<thead>
+<tr>
+<th>Tema</th>
+<th>Como aparece en apuntes viejos</th>
+<th>Estado 2026</th>
+<th>Qué hacer ahora</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Paquete JPA</td>
+<td><code>javax.persistence.*</code></td>
+<td><strong>Deprecated/en desuso en Boot 3+</strong> (cambio de namespace)</td>
+<td>Usar <code>jakarta.persistence.*</code>.</td>
+</tr>
+<tr>
+<td>Driver MySQL</td>
+<td><code>mysql-connector-java</code> 8.0.21, driver <code>com.mysql.jdbc.Driver</code></td>
+<td>Antiguo</td>
+<td><code>com.mysql:mysql-connector-j</code> (gestionado por Boot), driver <code>com.mysql.cj.jdbc.Driver</code> (o autodetectado).</td>
+</tr>
+<tr>
+<td><code>spring.datasource.initialization-mode</code></td>
+<td>Boot 2</td>
+<td>Reemplazado</td>
+<td><code>spring.sql.init.mode</code>.</td>
+</tr>
+<tr>
+<td><code>ddl-auto=create</code> / <code>update</code> en serio</td>
+<td>Común en demos</td>
+<td>Peligroso fuera de demo</td>
+<td><code>validate</code>/<code>none</code> + <strong>Flyway/Liquibase</strong>. <code>create-drop</code> solo tests/H2.</td>
+</tr>
+<tr>
+<td><code>spring.jpa.show-sql=true</code></td>
+<td>Imprime por stdout</td>
+<td>Funciona pero tosco</td>
+<td><code>logging.level.org.hibernate.SQL=debug</code> + <code>orm.jdbc.bind=trace</code>.</td>
+</tr>
+<tr>
+<td><code>Serializable</code> en entidades</td>
+<td>Se ponía siempre</td>
+<td>Innecesario en la mayoría de casos</td>
+<td>No implementarlo salvo necesidad real.</td>
+</tr>
+<tr>
+<td><code>@Autowired</code> en campos</td>
+<td>Muy común</td>
+<td>Funciona, pero mala práctica</td>
+<td>Inyección por constructor.</td>
+</tr>
+<tr>
+<td><code>@ManyToOne</code> EAGER por defecto</td>
+<td>Mucha gente no lo toca</td>
+<td>Sigue siendo default JPA (peligroso)</td>
+<td>Poner <code>fetch = FetchType.LAZY</code> explícito.</td>
+</tr>
+<tr>
+<td><code>open-in-view</code></td>
+<td>Por defecto true</td>
+<td>True por comodidad, pero oculta problemas</td>
+<td>Poner <code>spring.jpa.open-in-view=false</code>.</td>
+</tr>
+<tr>
+<td><code>Session.save/update/saveOrUpdate/delete</code> (Hibernate API directa)</td>
+<td>Común en Hibernate puro</td>
+<td><strong>Eliminados en Hibernate 7</strong></td>
+<td><code>persist/merge/remove</code>. Con Spring Data usa <code>save/deleteById</code>.</td>
+</tr>
+<tr>
+<td><code>@Type</code> (Hibernate 5)</td>
+<td><code>@Type(type="yes_no")</code> etc.</td>
+<td>Cambió en Hibernate 6</td>
+<td>Usar <code>@JdbcTypeCode</code> / <code>@Convert</code> / AttributeConverter según caso.</td>
+</tr>
+<tr>
+<td><code>@Where</code> / <code>@WhereJoinTable</code> / <code>@OrderBy</code> (Hibernate)</td>
+<td>Usados para soft delete/orden</td>
+<td>Reemplazados</td>
+<td><code>@SQLRestriction</code>, <code>@SQLJoinTableRestriction</code>, <code>@SQLOrder</code> (o JPA <code>@OrderBy</code>).</td>
+</tr>
+<tr>
+<td><code>@Temporal</code> para <code>java.util.Date</code></td>
+<td>Necesario antes</td>
+<td>Innecesario con <code>java.time</code></td>
+<td>Usar <code>LocalDate/LocalDateTime/Instant</code>.</td>
+</tr>
+<tr>
+<td>Paginación</td>
+<td>A veces <code>findAll()</code> y filtrar en memoria</td>
+<td>Malo</td>
+<td><code>Pageable</code> / <code>Page</code> / <code>Slice</code>.</td>
+</tr>
+<tr>
+<td>Devolver entidades en API REST</td>
+<td>Rápido pero problemático</td>
+<td>Problemático (lazy, ciclos, sobreexposición)</td>
+<td>DTOs / proyecciones.</td>
+</tr>
+<tr>
+<td><code>CrudRepository.findOne(id)</code> / <code>exists(id)</code> (Spring Data 1.x)</td>
+<td>Apuntes muy viejos</td>
+<td>Cambió hace años</td>
+<td><code>findById(id)</code> (devuelve <code>Optional</code>), <code>existsById(id)</code>.</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Matizaciones del profe que siguen siendo correctas (no las borres):</strong>
+- <code>@Table</code>, <code>@Column</code>, <code>@JoinColumn</code> son opcionales (usa nombres por convención).
+- <code>mappedBy</code> apunta al nombre del atributo en la otra entidad.
+- <code>List</code> vs <code>Set</code>: List si quieres orden en código (pero con cuidado en bags múltiples).
+- <code>cascade</code> no es solo para borrados.
+- Mejor constructor que <code>@Autowired</code> en campo; paquetes bajo el principal.</p>
+</blockquote>
+<hr />
+<h2 id="12-receta-paso-a-paso-para-implementar-desde-cero">12. Receta paso a paso para implementar desde cero</h2>
+<p>Cuando te den "haz un CRUD con BD", sigue esta secuencia mental:</p>
+<ol>
+<li><strong>Modela el dominio</strong> (en papel): ¿qué entidades hay? ¿qué relaciones? ¿quién es el dueño?</li>
+<li><strong>Crea el proyecto</strong> (Initializr) con: web, data-jpa, driver BD, validation, (thymeleaf).</li>
+<li><strong>Configura <code>application.yml</code></strong>: URL BD, usuario, pass, <code>ddl-auto</code> (en clase: <code>update/create</code> si te lo piden; en serio: <code>validate</code>+Flyway), logs SQL, <code>open-in-view: false</code>.</li>
+<li><strong>Crea la entidad</strong> (<code>@Entity</code>, <code>@Id</code>, campos, relaciones). Constructor vacío <code>protected</code>. Sin lógica rara.</li>
+<li><strong>Crea el repositorio</strong> (<code>interface XRepository extends JpaRepository&lt;X, Long&gt;</code>). Añade métodos derivados solo si los necesitas.</li>
+<li><strong>Crea el servicio</strong> (<code>@Service</code>, inyección por constructor). Métodos <code>@Transactional</code> (readOnly en lecturas).</li>
+<li><strong>Crea el controlador</strong> (<code>@Controller</code>/<code>@RestController</code>). Recibe DTO/form, llama al servicio, devuelve vista/JSON.</li>
+<li><strong>Prueba</strong>: arranca, mira el SQL en consola, verifica tablas y datos.</li>
+<li><strong>Revisa rendimiento</strong>: ¿N+1? ¿fetch innecesario? ¿paginación?</li>
+<li><strong>Itera</strong>: añade validación (<code>@NotBlank</code>, <code>@Email</code>), manejo de errores, tests.</li>
+</ol>
+<blockquote>
+<p>Truco de memoria: <strong>E-R-S-C</strong> = Entidad → Repositorio → Servicio → Controlador. De dentro (datos) hacia fuera (web).</p>
+</blockquote>
+<h3 id="mini-ejemplo-crud-completo-profesor">Mini ejemplo CRUD completo (Profesor)</h3>
+<p><strong>Entidad</strong> (resumida): ver sección 5/6.<br />
+<strong>Repositorio:</strong></p>
+<pre><code class="language-java">public interface ProfesorRepository extends JpaRepository&lt;Profesor, Long&gt; { }
+</code></pre>
+<p><strong>Servicio:</strong></p>
+<pre><code class="language-java">@Service
+public class ProfesorService {
+    private final ProfesorRepository repo;
+    public ProfesorService(ProfesorRepository repo) { this.repo = repo; }
+
+    @Transactional(readOnly = true)
+    public List&lt;Profesor&gt; listar() { return repo.findAll(); }
+
+    @Transactional(readOnly = true)
+    public Profesor porId(Long id) {
+        return repo.findById(id).orElseThrow(() -&gt; new RuntimeException(&quot;No existe&quot;));
+    }
+
+    @Transactional
+    public Profesor guardar(Profesor p) { return repo.save(p); }
+
+    @Transactional
+    public void borrar(Long id) { repo.deleteById(id); }
+}
+</code></pre>
+<p><strong>Controlador (Thymeleaf):</strong></p>
+<pre><code class="language-java">@Controller
+@RequestMapping(&quot;/profesor&quot;)
+public class ProfesorControlador {
+    private final ProfesorService service;
+    public ProfesorControlador(ProfesorService service) { this.service = service; }
+
+    @GetMapping(&quot;/lista&quot;)
+    public String listar(Model model) {
+        model.addAttribute(&quot;profesores&quot;, service.listar());
+        return &quot;profesor/lista&quot;;
+    }
+}
+</code></pre>
+<hr />
+<h2 id="13-errores-tipicos-de-examen-y-de-proyecto-real">13. Errores típicos de examen y de proyecto real</h2>
+<ol>
+<li><strong><code>LazyInitializationException</code></strong>: accedes a una relación LAZY fuera de la transacción/sesión. Solución: fetch join / EntityGraph / DTO, o tx bien puesta. No lo "arregles" con EAGER en todo.</li>
+<li><strong>N+1</strong>: funciona pero hace 500 queries. Mira el SQL.</li>
+<li><strong><code>StackOverflowError</code> en <code>toString()</code>/JSON</strong>: relación bidireccional A-&gt;B-&gt;A. Solución: no incluir la relación en <code>toString</code>; en REST usa DTOs o <code>@JsonIgnore</code>/<code>@JsonManagedReference</code> (pero mejor DTO).</li>
+<li><strong>Usar <code>@Data</code> de Lombok en entidades</strong>: rompe <code>equals/hashCode</code> y toString con lazy.</li>
+<li><strong><code>mappedBy</code> mal puesto</strong>: lo pones en el lado dueño o con el nombre de columna en vez del atributo.</li>
+<li><strong>No sincronizar ambos lados</strong> de la relación bidireccional.</li>
+<li><strong><code>CascadeType.REMOVE</code> donde no toca</strong>: borras un profesor y se cargan los módulos compartidos.</li>
+<li><strong><code>ddl-auto=update</code> en prod</strong>: "funcionaba en local" hasta que no.</li>
+<li><strong>Olvidar <code>@Modifying</code></strong> en queries <code>UPDATE/DELETE</code> con <code>@Query</code>.</li>
+<li><strong>Esperar que <code>@Transactional</code> funcione en llamada interna o método privado</strong>.</li>
+<li><strong>Usar <code>findAll()</code> para todo</strong> y filtrar en Java.</li>
+<li><strong>Enums con ORDINAL</strong>.</li>
+<li><strong>Mezclar API de Hibernate antigua</strong> (<code>saveOrUpdate</code>) en proyectos nuevos.</li>
+<li><strong>Confundir <code>save()</code></strong>: en Spring Data <code>save()</code> sirve para persistir y también para merge; pero dentro de una tx la entidad managed ya se guarda por dirty checking.</li>
+</ol>
+<hr />
+<h2 id="14-chuleta-rapida">14. Chuleta rápida</h2>
+<pre><code class="language-java">// --- ENTIDAD ---
+@Entity
+@Table(name = &quot;tabla&quot;)
+public class Cosa {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    @Column(nullable=false, length=80)
+    private String nombre;
+    protected Cosa() {}
+}
+
+// --- REPO ---
+public interface CosaRepository extends JpaRepository&lt;Cosa, Long&gt; {
+    Optional&lt;Cosa&gt; findByNombre(String nombre);
+}
+
+// --- SERVICE ---
+@Service
+public class CosaService {
+    private final CosaRepository repo;
+    public CosaService(CosaRepository repo) { this.repo = repo; }
+
+    @Transactional(readOnly = true)
+    public Cosa porId(Long id){ return repo.findById(id).orElseThrow(); }
+
+    @Transactional
+    public Cosa crear(Cosa c){ return repo.save(c); }
+}
+</code></pre>
+<pre><code class="language-yaml"># --- application.yml mínimo sano ---
+spring:
+  datasource:
+    url: jdbc:mysql://localhost:3306/bd?serverTimezone=UTC
+    username: root
+    password: root
+  jpa:
+    hibernate.ddl-auto: validate
+    open-in-view: false
+    properties.hibernate.format_sql: true
+logging.level.org.hibernate.SQL: debug
+</code></pre>
+<p><strong>Reglas de bolsillo:</strong>
+- <code>jakarta.persistence</code>, no <code>javax</code>.
+- Dueño de la relación = donde está la FK. <code>mappedBy</code> en el inverso.
+- <code>@ManyToOne</code> siempre LAZY.
+- Transacciones en el servicio. Lecturas <code>readOnly=true</code>.
+- ¿Listados? pagina y/o proyecta a DTO.
+- ¿N+1? fetch join / EntityGraph / batch size.
+- Esquema real = Flyway/Liquibase, no <code>ddl-auto=create</code>.</p>
+<hr />
+<h2 id="15-recursos-y-referencias">15. Recursos y referencias</h2>
+<h3 id="documentacion-oficial-la-fuente-de-verdad">Documentación oficial (la fuente de verdad)</h3>
+<ul>
+<li>Spring Boot (proyecto): https://spring.io/projects/spring-boot</li>
+<li>Spring Boot 4 migration guide: https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-4.0-Migration-Guide</li>
+<li>Spring Data JPA (ref): https://docs.spring.io/spring-data/jpa/reference/</li>
+<li>Definir repositorios: https://docs.spring.io/spring-data/jpa/reference/repositories/definition.html</li>
+<li>Query methods: https://docs.spring.io/spring-data/jpa/reference/jpa/query-methods.html</li>
+<li>Proyecciones: https://docs.spring.io/spring-data/jpa/reference/repositories/projections.html</li>
+<li>Jakarta Persistence 3.2 spec (resumen): https://jakarta.ee/specifications/persistence/3.2/</li>
+<li>Hibernate ORM User Guide: https://docs.hibernate.org/orm/current/userguide/html_single/Hibernate_User_Guide.html</li>
+<li>Hibernate 7 migration guide: https://docs.hibernate.org/orm/7.0/migration-guide/</li>
+</ul>
+<h3 id="buenas-lecturas-practicas-reales">Buenas lecturas (prácticas reales)</h3>
+<ul>
+<li>Baeldung — Spring Data repositories / derived queries / transactions: https://www.baeldung.com/spring-data-repositories</li>
+<li>Vlad Mihalcea (rendimiento JPA/Hibernate): https://vladmihalcea.com/</li>
+<li>Thorben Janssen (mapeos, best practices): https://thorben-janssen.com/</li>
+</ul>
+<h3 id="nota-sobre-los-apuntes-del-profesor-pdfprofesorud4">Nota sobre los apuntes del profesor (PDFPROFESOR/UD4)</h3>
+<p>Los PDFs del profesor cubren bien la base (entidades, relaciones 1:1-1:N-N:M, repositorios, consultas, cascadas). Son útiles para entender el modelo. Pero ten en cuenta las actualizaciones de la sección 11: paquetes <code>jakarta.*</code>, versiones de driver, <code>ddl-auto</code>, OSIV, inyección por constructor, y las APIs de Hibernate eliminadas en v7. <strong>No borres lo que enseñó el profe; entiende qué ha evolucionado y por qué.</strong></p>
+<hr />
+<blockquote>
+<p><em>"El mejor ORM es el que usas sabiendo el SQL que genera."</em> — sabiduría de trinchera (y de todo hilo de Reddit sobre Hibernate a las 2 AM).</p>
+<p><em>Si tu app va lenta, antes de culpar a la BD, activa el log SQL y cuenta queries. El 80% de las veces es un N+1 mirándote a los ojos.</em></p>
+</blockquote>
+<footer style="margin-top:30px;font-size:9pt;color:#666;border-top:1px solid #ccc;padding-top:8px;">
+  Apuntes UD4 — DWES 2º DAW — Generado 2026-04 — Basado en material del profesor y documentación oficial (Spring, Hibernate, Jakarta).
+</footer>
+</body>
+</html>
