@@ -1,0 +1,2487 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Programacion-Funcional-Colecciones-y-Filtros-2026</title>
+<style>
+@page { size: A4; margin: 16mm 14mm 18mm 14mm; }
+* { box-sizing: border-box; }
+body { font-family: "Segoe UI", Arial, sans-serif; font-size: 10.4pt; line-height: 1.45; color: #1a1a1a; margin:0; }
+h1 { color:#0b3d2e; font-size: 22pt; border-bottom: 3px solid #0b3d2e; padding-bottom:6px; margin-top:0; }
+h2 { color:#145a42; font-size: 15pt; border-bottom: 1px solid #b7d7cc; margin-top: 26px; page-break-after: avoid; }
+h3 { color:#1a6b52; font-size: 12.5pt; margin-top: 18px; page-break-after: avoid; }
+h4 { font-size: 11.2pt; margin-top: 14px; page-break-after: avoid; }
+p, li { orphans:3; widows:3; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: 9.1pt; background:#f4f6f8; padding:1px 4px; border-radius:3px; }
+pre { background:#f4f6f8; border:1px solid #d8dee4; border-left:4px solid #2a7a5b; padding:9px 11px; font-size:8.7pt; line-height:1.32; page-break-inside: avoid; white-space: pre-wrap; word-wrap: break-word; overflow-wrap: break-word; }
+pre code { background:transparent; padding:0; font-size:8.7pt; }
+table { border-collapse: collapse; width:100%; margin: 10px 0 16px 0; font-size: 9.2pt; }
+th, td { border:1px solid #bfc9c5; padding:4px 7px; vertical-align: top; }
+th { background:#e7f2ee; color:#0b3d2e; text-align:left; }
+tr:nth-child(even) { background:#f8fbfa; }
+blockquote { border-left:4px solid #d4a017; background:#fffaf0; margin:10px 0; padding:7px 14px; page-break-inside: avoid; }
+hr { border:none; border-top:1px solid #ccc; margin: 16px 0; }
+a { color:#0b5f8a; word-break: break-word; text-decoration:none; }
+ul, ol { margin-top:4px; margin-bottom:8px; }
+li { margin-bottom:3px; }
+details { border:1px solid #cfd8d4; background:#fbfdfc; padding:6px 10px; margin:8px 0; border-radius:4px; page-break-inside: avoid; }
+summary { cursor:pointer; font-weight:600; color:#145a42; }
+strong { color:#0b3d2e; }
+h2 { page-break-before: auto; }
+</style>
+</head>
+<body>
+<h1 id="programacion-funcional-colecciones-y-filtros-en-java-apuntes-2026">Programación funcional, colecciones y filtros en Java — Apuntes 2026</h1>
+<blockquote>
+<p><strong>Asignatura:</strong> Desarrollo de Aplicaciones Web (2º DAW) — DWES</p>
+<p><strong>Tema:</strong> programación funcional, arrays, colecciones, filtros y todo lo que hay en medio</p>
+<p><strong>Objetivo:</strong> entender el modelo mental, saber <strong>implementar</strong> lo visto en código y, sobre todo, <strong>recordar los pasos</strong> cuando te sientes delante del editor. No son apuntes para mirar: son apuntes para <em>programar con ellos al lado</em> hasta que ya no los necesites.</p>
+<p><strong>Fecha:</strong> 2026-12 — contrastado con la documentación oficial de Java SE (Oracle/OpenJDK), Spring Framework 7 / Spring Boot 4, artículos de la comunidad y foros (con su toque de humor incluido).</p>
+<p><strong>Basado en:</strong> los PDFs del profesor en <code>PDFPROFESOR/PROGRAMACIÓN</code> (interfaces funcionales, lambdas, Streams, BufferedInputStream) <strong>+ investigación actualizada</strong>. Lo antiguo no se borra: se marca y se explica.</p>
+</blockquote>
+<hr>
+<h2 id="indice">Índice</h2>
+<ol>
+<li>El clic: de "cómo lo hago" a "qué quiero"</li>
+<li>Stack 2026: qué versión toca y por qué</li>
+<li>Arrays: la base que todo el mundo se salta</li>
+<li>Colecciones: elegir la estructura correcta</li>
+<li>Interfaces funcionales y expresiones lambda</li>
+<li>Referencias a métodos (<code>NombreClase::metodo</code>)</li>
+<li>Streams: el pipeline mental</li>
+<li>Filtros: recetas de la vida real</li>
+<li><code>Optional</code>: el miedo a los nulos</li>
+<li>Datos de verdad: fechas, dinero, records y enums</li>
+<li>Tabla grande: qué está deprecated, por qué y qué lo sustituye</li>
+<li>En Spring Boot 4: dónde encaja todo esto</li>
+<li>Rendimiento: cuándo un stream te hace más lento</li>
+<li>La receta mental: los "clics" paso a paso</li>
+<li>Errores típicos de examen y de producción</li>
+<li>Chuleta rápida</li>
+<li>Ejercicios para que el cuerpo aprenda</li>
+<li>Recursos y referencias</li>
+</ol>
+<hr>
+<h2 id="1-el-clic-de-como-lo-hago-a-que-quiero">1. El clic: de "cómo lo hago" a "qué quiero"</h2>
+<p>Antes de escribir ni una línea, entiende este cambio de mentalidad. Es <strong>el</strong> clic de programador de este tema.</p>
+<p><strong>Forma imperativa (cómo lo hago):</strong> tú dices a la máquina los pasos exactos.</p>
+<pre><code class="language-java">List&lt;Persona&gt; mayores = new ArrayList&lt;&gt;();
+for (int i = 0; i &lt; personas.size(); i++) {     // controlo el índice
+    Persona p = personas.get(i);                 // y el acceso
+    if (p.edad() &gt;= 18) {                        // y la condición
+        mayores.add(p);                          // y el acumulado
+    }
+}
+</code></pre>
+<p><strong>Forma declarativa/funcional (qué quiero):</strong> describes el resultado y el motor hace los pasos.</p>
+<pre><code class="language-java">List&lt;Persona&gt; mayores = personas.stream()
+        .filter(p -&gt; p.edad() &gt;= 18)
+        .toList();
+</code></pre>
+<p>Mismo resultado. Pero la segunda frase la puedes leer en voz alta: <em>"de las personas, filtrando las que tienen 18 o más, dame la lista"</em>. <strong>Esa es la idea.</strong> No es magia, es cambiar el rol: dejas de ser el conductor del bucle y te conviertes en quien da la receta.</p>
+<h3 id="los-3-conceptos-que-sostienen-todo-el-tema">Los 3 conceptos que sostienen todo el tema</h3>
+<pre><code>   FUENTE ──► OPERACIONES INTERMEDIAS ──► OPERACIÓN TERMINAL
+  (colec-       (transforman, devuelven       (producen el
+   ción)         OTRO stream, perezosos)        resultado)
+</code></pre>
+<ol>
+<li><strong>Perezosidad (lazy):</strong> nada se ejecuta hasta que llegas a la terminal. <code>filter</code> solo <em>apunta</em> a lo que hará.</li>
+<li><strong>Inmutabilidad del stream:</strong> un stream no se puede recorrer dos veces, y <strong>nunca modifica</strong> la colección de origen. Es una vista, no un cubo.</li>
+<li><strong>Composición:</strong> las intermedias se encadenan; la terminal rompe la cadena y devuelve algo concreto (<code>List</code>, <code>long</code>, <code>boolean</code>, <code>Optional</code>, un número...).</li>
+</ol>
+<blockquote>
+<p>💡 <strong>Regla de oro para recordar:</strong> <em>el stream es una cinta transportadora, no un contenedor</em>. Si necesitas <strong>cambiar</strong> la colección original, estás en el sitio equivocado: usa <code>removeIf</code>, un <code>for</code> clásico o un <code>add</code>.</p>
+<p>🗣️ <strong>Toque Reddit:</strong> <em>"Streams are just for loops with extra steps and a worse debugger"</em> es la frase que verás cada dos por tres en r/java. Es exagerada, pero contiene una verdad útil: si no puedes poner un breakpoint a mitad de la cadena y leer qué está pasando, <strong>simplifica</strong>. La comunidad no odia los streams: odia los streams usados como religión.</p>
+</blockquote>
+<hr>
+<h2 id="2-stack-2026-que-version-toca-y-por-que">2. Stack 2026: qué versión toca y por qué</h2>
+<p>Esto importa porque <strong>los apuntes viejos del profe pueden estar enseñando cosas que ya cambieron</strong>. Este es el mapa a diciembre de 2026:</p>
+<table>
+<thead>
+<tr>
+<th>Pieza</th>
+<th>Versión actual (dic 2026)</th>
+<th>Notas</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Java (JDK)</strong></td>
+<td><strong>25 = LTS</strong> (sept 2025, soporte hasta 2033)</td>
+<td>JDK 27 es la última <em>feature</em> (sept 2026), pero <strong>no es LTS</strong>. En clase/empresa: <strong>Java 25</strong> o 21.</td>
+</tr>
+<tr>
+<td><strong>Spring Framework</strong></td>
+<td><strong>7.1</strong> (nov 2026)</td>
+<td>Baseline: Jakarta EE 11, JSpecify (null-safety), Jackson 3.</td>
+</tr>
+<tr>
+<td><strong>Spring Boot</strong></td>
+<td><strong>4.2.0</strong> (19 nov 2026)</td>
+<td>Sobre Framework 7.1. Java 17+ (recomendado 25).</td>
+</tr>
+<tr>
+<td><strong>Hibernate / JPA</strong></td>
+<td>Hibernate ORM 7.x, <strong>JPA 3.2</strong></td>
+<td><code>jakarta.persistence.*</code> (¡nada de <code>javax.persistence</code>!).</td>
+</tr>
+<tr>
+<td><strong>Jakarta EE</strong></td>
+<td>11 (Servlet 6.1, Validation 3.1)</td>
+<td>El paquete <code>javax.*</code> desapareció en Spring Boot 3.</td>
+</tr>
+<tr>
+<td><strong>Jackson</strong></td>
+<td><strong>Jackson 3</strong> (<code>tools.jackson</code>)</td>
+<td>Cambió de paquete: <code>com.fasterxml.jackson</code> → <code>tools.jackson</code>. <code>JsonMapper</code> sustituye a <code>ObjectMapper</code>.</td>
+</tr>
+<tr>
+<td><strong>JUnit</strong></td>
+<td>6.0</td>
+<td><code>@MockBean</code> → <code>@MockitoBean</code>.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="que-te-cambia-esto-en-el-dia-a-dia">Qué te cambia esto en el día a día</h3>
+<pre><code class="language-java">// ❌ 2019 (apuntes antiguos, sigue &quot;funcionando&quot; en proyectos viejos)
+import javax.persistence.Entity;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.web.client.RestTemplate;
+
+// ✅ 2026
+import jakarta.persistence.Entity;
+import tools.jackson.databind.json.JsonMapper;   // Jackson 3
+import org.springframework.web.client.RestClient; // RestTemplate está deprecado
+</code></pre>
+<blockquote>
+<p>⚠️ <strong>No borres lo viejo, entiéndelo.</strong> Si mañana tocas un proyecto heredado, ahí seguirá <code>RestTemplate</code> y <code>SimpleDateFormat</code>. Saber <em>qué</em> es legacy y <em>por qué</em> te ahorra la cara de susto. Eso es exactamente lo que hacemos en la sección 11.</p>
+</blockquote>
+<hr>
+<h2 id="3-arrays-la-base-que-todo-el-mundo-se-salta">3. Arrays: la base que todo el mundo se salta</h2>
+<p>El array es <strong>la única estructura de datos real</strong> que tiene Java por dentro. <code>ArrayList</code> es un array con teatro encima. Si entiendes el array, entiendes el 80% del rendimiento de las colecciones.</p>
+<h3 id="31-declarar-y-crear">3.1 Declarar y crear</h3>
+<pre><code class="language-java">int[] notas = new int[5];                 // 5 ceros: {0,0,0,0,0}
+String[] nombres = {&quot;Ana&quot;, &quot;Luis&quot;, &quot;Eva&quot;}; // literal, tamaño fijo = 3
+double[] notasD = new double[10];          // 0.0
+boolean[] flags = new boolean[3];          // false
+Persona[] people = new Persona[3];         // ¡null! (objetos, no primitivos)
+int[] copia = notas.clone();               // copia profunda del array de primitivos
+
+// La forma &quot;de profesor viejo&quot; (válida, pero no la uses tú)
+String nombres2[] = new String[3];         // ⚠️ estilo antiguo: el tipo es int[]...
+</code></pre>
+<p><strong>Valores por defecto</strong> (muy de examen):</p>
+<table>
+<thead>
+<tr>
+<th>Tipo</th>
+<th>Valor inicial al crear <code>new T[n]</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>int</code>, <code>short</code>, <code>byte</code>, <code>long</code></td>
+<td><code>0</code></td>
+</tr>
+<tr>
+<td><code>float</code>, <code>double</code></td>
+<td><code>0.0</code></td>
+</tr>
+<tr>
+<td><code>boolean</code></td>
+<td><code>false</code></td>
+</tr>
+<tr>
+<td><code>char</code></td>
+<td><code>'\u0000'</code> (nulo)</td>
+</tr>
+<tr>
+<td><strong>objetos</strong> (<code>Persona</code>, <code>String</code>...)</td>
+<td><strong><code>null</code></strong> ← origina el temido <code>NullPointerException</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="32-los-tres-detalles-que-confunden-siempre">3.2 Los tres detalles que confunden siempre</h3>
+<pre><code class="language-java">int[] a = new int[3];
+System.out.println(a.length);   // ✅ campo, SIN parénteses: 3
+// System.out.println(a.length());  ❌ no compila
+
+List&lt;Integer&gt; l = new ArrayList&lt;&gt;();
+System.out.println(l.size());   // ✅ método, CON parénteses: 0
+</code></pre>
+<ul>
+<li><strong>El array no tiene métodos.</strong> <code>length</code> es un campo. Las colecciones sí tienen métodos (<code>size()</code>).</li>
+<li><strong>No puedes cambiar el tamaño.</strong> <code>a.length = 5;</code> no compila. Por eso existe <code>ArrayList</code>.</li>
+<li><strong><code>int[3]</code> es un objeto.</strong> Se pasa por referencia como cualquier otro objeto.</li>
+</ul>
+<h3 id="33-recorrer-un-array-tres-formas-correctas">3.3 Recorrer un array: tres formas correctas</h3>
+<pre><code class="language-java">String[] frutas = {&quot;manzana&quot;, &quot;pera&quot;, &quot;uva&quot;};
+
+// 1) Bucle enhancer-for (la mayoría de casos) ✅
+for (String f : frutas) {
+    System.out.println(f);
+}
+
+// 2) Con índice (solo si necesitas la posición) ✅
+for (int i = 0; i &lt; frutas.length; i++) {
+    System.out.println(i + &quot;: &quot; + frutas[i]);
+}
+
+// 3) Funcional / stream ✅
+Arrays.stream(frutas).forEach(System.out::println);
+Arrays.stream(frutas).filter(f -&gt; f.startsWith(&quot;m&quot;)).toList();
+</code></pre>
+<h3 id="34-la-caja-de-herramientas-javautilarrays-aprendete-estas-8">3.4 La caja de herramientas <code>java.util.Arrays</code> (apréndete estas 8)</h3>
+<pre><code class="language-java">int[] nums = {5, 3, 9, 1};
+
+Arrays.sort(nums);                                  // {1,3,5,9} — ordena en sitio
+Arrays.sort(nums, 1, 3);                            // ordena solo el subrango [1,3)
+int pos = Arrays.binarySearch(nums, 5);             // búsqueda binaria → REQUIERE orden previo
+boolean iguales = Arrays.equals(nums, otro);        // compara contenido (no referencias)
+boolean igualProfundo = Arrays.deepEquals(m2, otroM2); // para arrays 2D o de objetos
+Arrays.fill(nums, 0);                               // rellena todo con 0
+int[] copia = Arrays.copyOf(nums, 10);              // copia (rellena con 0 si crece)
+int[] sub = Arrays.copyOfRange(nums, 1, 3);         // copia del rango
+System.out.println(Arrays.toString(nums));          // &quot;[5, 3, 9, 1]&quot;  ← sin esto verías &quot;[I@1b6d3586&quot;
+</code></pre>
+<blockquote>
+<p>🧠 <strong>Truco de memoria:</strong> <em>"<code>Arrays</code> = todo lo que el array no puede hacer solo"</em>. Ordenar, comparar, copiar, buscar, imprimir.</p>
+</blockquote>
+<h3 id="35-arrays-streams-y-arrays-list">3.5 Arrays ↔ Streams y arrays ↔ List</h3>
+<pre><code class="language-java">// Array → Stream
+IntStream enteros = Arrays.stream(new int[]{1, 2, 3});
+Stream&lt;String&gt;  strs = Arrays.stream(new String[]{&quot;a&quot;, &quot;b&quot;});
+Stream&lt;Integer&gt; rango = IntStream.range(0, 5).boxed();   // 0,1,2,3,4
+
+// Array → List (¡ojo con cuál eliges!)
+List&lt;String&gt; fija  = Arrays.asList(frutas);   // tamaño FIJO: set() vale, add() revienta
+List&lt;String&gt; libre = new ArrayList&lt;&gt;(Arrays.asList(frutas));  // copia editable ✅
+List&lt;String&gt; inmut = List.of(frutas);         // inmutable + sin nulls ✅ (Java 9+)
+
+// List → Array
+String[] arr = frutasList.toArray(new String[0]);   // la forma moderna (tamaño 0 = que lo calcule)
+</code></pre>
+<h3 id="36-los-errores-clasicos-del-array">3.6 Los errores clásicos del array</h3>
+<table>
+<thead>
+<tr>
+<th>Error</th>
+<th>Qué pasa</th>
+<th>Solución</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ArrayIndexOutOfBoundsException</code></td>
+<td><code>i &lt;= arr.length</code> (¡se te coló el igual!)</td>
+<td><code>i &lt; arr.length</code></td>
+</tr>
+<tr>
+<td><code>NullPointerException</code> al leer <code>personas[i].getNombre()</code></td>
+<td>El hueco es <code>null</code></td>
+<td>Inicializar o comprobar <code>!= null</code></td>
+</tr>
+<tr>
+<td><code>ArrayStoreException</code></td>
+<td>Arrays <strong>covariantes</strong>: <code>Persona[] p = new Alumno[5]; p[0] = new Persona(...)</code></td>
+<td>Usar <code>List&lt;Alumno&gt;</code> (los genéricos NO son covariantes)</td>
+</tr>
+<tr>
+<td>Ver <code>[I@1b6d3586</code> por consola</td>
+<td>Estás imprimiendo el objeto, no el contenido</td>
+<td><code>Arrays.toString(arr)</code></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>⚠️ <strong>Por qué existe <code>ArrayStoreException</code>:</strong> en Java, <code>String[]</code> <strong>es</strong> un <code>Object[]</code>. Eso se decidió antes de los genéricos (Java 5) y ya no se puede quitar. Las colecciones <code>List&lt;String&gt;</code> <strong>no</strong> son <code>List&lt;Object&gt;</code> → no tienen ese problema. Este es el motivo por el que los genéricos ganaron.</p>
+</blockquote>
+<hr>
+<h2 id="4-colecciones-elegir-la-estructura-correcta">4. Colecciones: elegir la estructura correcta</h2>
+<h3 id="41-el-arbol-memtalo-como-un-mapa-no-como-una-lista">4.1 El árbol (mémtalo como un mapa, no como una lista)</h3>
+<pre><code>Iterable
+└── Collection
+    ├── List      → orden SÍ, duplicados SÍ, índice SÍ
+    │     ├── ArrayList      ← el caballo de batalla
+    │     ├── LinkedList     ← solo como Deque (raro)
+    │     └── Vector/Stack   ← LEGACY (sección 11)
+    ├── Set       → orden NO (o sí según impl.), duplicados NO
+    │     ├── HashSet         → más rápido, orden arbitrario
+    │     ├── LinkedHashSet   → respeta orden de inserción
+    │     └── TreeSet         → ordena por Comparable/Comparator (O(log n))
+    ├── Queue     → FIFO (cola)
+    └── Deque     → doble extremo (cola + pila)
+          └── ArrayDeque     ← sustituye a Stack y LinkedList
+
+Map (NO hereda de Collection)
+├── HashMap          → rápido, orden arbitrario
+├── LinkedHashMap    → orden de inserción o de acceso
+├── TreeMap          → ordena por clave
+├── Hashtable/Properties → LEGACY (Properties sigue útil para config)
+└── ConcurrentHashMap→ multihilo
+</code></pre>
+<h3 id="42-la-pregunta-que-te-ahorra-la-mitad-del-codigo">4.2 La pregunta que te ahorra la mitad del código</h3>
+<p>Antes de escribir, responde en tu cabeza estas 4 preguntas en orden:</p>
+<ol>
+<li><strong>¿Necesito posición/índice?</strong> → Sí: <code>List</code>. No: sigue.</li>
+<li><strong>¿Pueden haber repetidos?</strong> → No: <code>Set</code>. Sí: sigue.</li>
+<li><strong>¿Son pares clave→valor?</strong> → Sí: <code>Map</code>.</li>
+<li><strong>¿Acceso por los dos extremos (pila/cola)?</strong> → Sí: <code>Deque</code> (<code>ArrayDeque</code>).</li>
+</ol>
+<blockquote>
+<p>🗣️ <strong>Toque Reddit:</strong> el clásico <em>"Use an ArrayList unless you have a specific reason not to"</em> aparece en cada hilo de r/learnjava. Y la contraparte, también cierta: <em>"LinkedList is the class everybody adds to their code and nobody has a reason for."</em> <strong><code>ArrayList</code> es la respuesta por defecto.</strong> Gana casi siempre: su array interno es contiguo en memoria → recorrerlo es caché amable, mientras que <code>LinkedList</code> salta de nodo en nodo con punteros.</p>
+</blockquote>
+<h3 id="43-elegir-por-coste-esto-va-a-examen-y-a-entrevistas">4.3 Elegir por coste (esto va a examen y a entrevistas)</h3>
+<table>
+<thead>
+<tr>
+<th>Operación</th>
+<th>ArrayList</th>
+<th>LinkedList</th>
+<th>HashSet</th>
+<th>TreeSet</th>
+<th>HashMap</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Acceso por índice <code>get(i)</code></td>
+<td><strong>O(1)</strong></td>
+<td>O(n) ❌</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>add</code> al final</td>
+<td><strong>amort. O(1)</strong></td>
+<td>O(1)</td>
+<td>O(1)</td>
+<td>O(log n)</td>
+<td>O(1)</td>
+</tr>
+<tr>
+<td><code>add</code> en el medio</td>
+<td>O(n) (mueve)</td>
+<td>O(1)*</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>contains</code> / <code>get(clave)</code></td>
+<td>O(n)</td>
+<td>O(n)</td>
+<td><strong>O(1)</strong></td>
+<td>O(log n)</td>
+<td><strong>O(1)</strong></td>
+</tr>
+<tr>
+<td><code>remove(Object)</code></td>
+<td>O(n)</td>
+<td>O(n)</td>
+<td><strong>O(1)</strong></td>
+<td>O(log n)</td>
+<td>O(1)</td>
+</tr>
+</tbody>
+</table>
+<p>* O(1) solo si ya tienes la referencia del nodo (casi nunca la tienes).</p>
+<p><strong>Conclusión operativa:</strong> recorres mucho y accedes por posición → <code>ArrayList</code>. Buscas mucho por valor/clave → <code>HashSet</code>/<code>HashMap</code>. Necesitas orden constante → <code>TreeSet</code>/<code>TreeMap</code>. Nunca <code>LinkedList</code> por costumbre.</p>
+<h3 id="44-arraylist-los-metodos-que-de-verdad-usas">4.4 <code>ArrayList</code>: los métodos que de verdad usas</h3>
+<pre><code class="language-java">List&lt;Persona&gt; personas = new ArrayList&lt;&gt;();
+
+// Añadir
+personas.add(p);                 // al final
+personas.add(0, p);              // en la posición 0 (desplaza el resto)
+personas.addAll(otraLista);      // añade toda una colección
+personas.set(2, p);              // SUSTITUYE la posición 2 (no añade)
+
+// Leer
+Persona p = personas.get(0);
+personas.size();                 // nº de elementos
+personas.isEmpty();
+personas.contains(p);            // usa equals()
+personas.indexOf(p);
+
+// Borrar  ⚠️ ZONA MINADA
+personas.remove(0);              // ¿por ÍNDICE o por OBJETO? → por índice (int)
+personas.remove(Integer.valueOf(0)); // borra el elemento con valor 0
+personas.removeIf(x -&gt; x.edad() &lt; 18); // ✅ borra según condición (Java 8+)
+personas.clear();
+
+// Ordenar / transformar
+personas.sort(Comparator.comparing(Persona::getNombre));
+personas.replaceAll(p -&gt; p);                     // muta cada elemento in situ
+personas.forEach(p -&gt; System.out.println(p));
+
+// Java 21+ (SequencedCollection)
+personas.getFirst();   // igual que get(0) pero lanza NoSuchElementException si vacío
+personas.getLast();    // igual que get(size()-1)
+personas.reversed();   // vista invertida
+personas.removeFirst(); personas.removeLast();
+</code></pre>
+<h4 id="la-trampa-no-1-de-arraylist-removeobject-vs-removeint">⚠️ La trampa nº 1 de <code>ArrayList</code>: <code>remove(Object)</code> vs <code>remove(int)</code></h4>
+<pre><code class="language-java">List&lt;Integer&gt; nums = new ArrayList&lt;&gt;(List.of(1, 2, 3, 4));
+
+nums.remove(1);                    // ¿borra el &quot;2&quot;? NO: borra por ÍNDICE → [1,3,4]
+nums.remove(Integer.valueOf(1));   // borra el elemento 1 → [2,3,4] ✅
+nums.removeIf(n -&gt; n % 2 == 0);    // la forma honesta y legible ✅✅
+</code></pre>
+<p><strong>Por qué pasa esto:</strong> <code>Integer</code> es un objeto, pero hay una sobrecarga <code>remove(int)</code>. Java prefiere la más específica → se va por índice. Es el error que más puntos cuesta en prácticas.</p>
+<h3 id="45-inmutabilidad-listof-vs-arraysaslist-vs-new-arraylist">4.5 Inmutabilidad: <code>List.of</code> vs <code>Arrays.asList</code> vs <code>new ArrayList</code></h3>
+<table>
+<thead>
+<tr>
+<th>Comportamiento</th>
+<th><code>List.of(...)</code></th>
+<th><code>Arrays.asList(...)</code></th>
+<th><code>Collections.unmodifiableList(l)</code></th>
+<th><code>new ArrayList&lt;&gt;(l)</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>add()</code> / <code>remove()</code></td>
+<td>💥 excepción</td>
+<td>💥 excepción</td>
+<td>💥 excepción</td>
+<td>✅ funciona</td>
+</tr>
+<tr>
+<td><code>set(i, x)</code></td>
+<td>💥 excepción</td>
+<td>✅ funciona</td>
+<td>💥 excepción</td>
+<td>✅ funciona</td>
+</tr>
+<tr>
+<td>Elementos <code>null</code></td>
+<td>💥 <code>NullPointerException</code></td>
+<td>✅ permitido</td>
+<td>✅ permitido</td>
+<td>✅ permitido</td>
+</tr>
+<tr>
+<td>¿Cambia si cambia el origen?</td>
+<td>No (copia)</td>
+<td><strong>Sí</strong> (es un <em>wrapper</em> del array)</td>
+<td>Sí (es una vista)</td>
+<td>No (copia)</td>
+</tr>
+<tr>
+<td>Uso recomendado</td>
+<td>Constantes, listas fijas, devolver</td>
+<td>⚠️ evitar en 2026</td>
+<td>proteger una lista</td>
+<td>cuando necesitas mutar</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-java">// ✅ La forma moderna
+List&lt;String&gt; dias = List.of(&quot;lun&quot;, &quot;mar&quot;, &quot;mié&quot;);
+List&lt;String&gt; editable = new ArrayList&lt;&gt;(dias);      // si luego vas a tocarla
+Set&lt;String&gt;  set = Set.of(&quot;a&quot;, &quot;b&quot;);
+Map&lt;String, Integer&gt; edades = Map.of(&quot;Ana&quot;, 30, &quot;Luis&quot;, 25);
+Map.Entry&lt;String, Integer&gt; e = Map.entry(&quot;Ana&quot;, 30);
+
+// ⚠️ Lo que verás en apuntes antiguos (sigue compilando, pero...)
+List&lt;String&gt; viejo = Arrays.asList(&quot;a&quot;, &quot;b&quot;);  // tamaño fijo: add() → UnsupportedOperationException
+</code></pre>
+<blockquote>
+<p>🧠 <strong>Mnemotecnia:</strong> <code>List.of</code> = <strong>"of" = terminado, no lo toques</strong>. <code>new ArrayList&lt;&gt;(...)</code> = <strong>"quiero manos en él"</strong>.</p>
+</blockquote>
+<h3 id="46-map-los-6-metodos-que-valen-oro">4.6 <code>Map</code>: los 6 métodos que valen oro</h3>
+<pre><code class="language-java">Map&lt;String, Integer&gt; stock = new HashMap&lt;&gt;();
+stock.put(&quot;manzana&quot;, 5);
+stock.put(&quot;pera&quot;, 0);
+
+stock.get(&quot;manzana&quot;);                       // 5  (o null si no existe → cuidado)
+stock.getOrDefault(&quot;uva&quot;, 0);               // 0  ← evita el null ✅
+stock.containsKey(&quot;pera&quot;);                  // true
+stock.remove(&quot;pera&quot;);                       // borra y devuelve el valor
+stock.merge(&quot;manzana&quot;, 1, Integer::sum);    // suma 1 si existe, o lo crea con 1  ✅✅
+stock.computeIfAbsent(&quot;uva&quot;, k -&gt; 10);      // solo si no está
+stock.forEach((k, v) -&gt; System.out.println(k + &quot;=&quot; + v));
+
+// Recorrer para trabajar con claves y valores
+for (Map.Entry&lt;String, Integer&gt; en : stock.entrySet()) {
+    System.out.println(en.getKey() + &quot; → &quot; + en.getValue());
+}
+</code></pre>
+<pre><code class="language-java">// Contar ocurrencias: LA receta clásica (recórdala de memoria)
+Map&lt;String, Long&gt; porGrupo = personas.stream()
+        .collect(Collectors.groupingBy(Persona::getApellidos, Collectors.counting()));
+
+// Contar con un bucle &quot;de toda la vida&quot; (también válido)
+Map&lt;String, Integer&gt; conteo = new HashMap&lt;&gt;();
+for (Persona p : personas) {
+    conteo.merge(p.getNombre(), 1, Integer::sum);   // ¡merge es magia!
+}
+</code></pre>
+<h3 id="47-genericos-en-30-segundos">4.7 Genéricos en 30 segundos</h3>
+<pre><code class="language-java">List&lt;String&gt; lista = new ArrayList&lt;&gt;();   // &lt;&gt; = diamond: el compilador infiere el tipo
+lista.add(&quot;hola&quot;);
+// lista.add(5);                         ❌ no compila: protección en tiempo de compilación
+
+// ¿Por qué no puedo meter un Integer en una List&lt;String&gt;?
+// Porque String y Integer NO están en la misma rama del árbol.
+// ¿Y por qué puedo meter cualquier cosa en un List&lt;Object&gt;? Porque Object es la raíz de todo.
+
+// Extends = &quot;hasta aquí&quot; (covariancia útil solo en lectura)
+void imprimir(List&lt;? extends Number&gt; nums) { ... }   // Number, Integer, Double...
+// Super = &quot;desde aquí abajo&quot;
+void meter(List&lt;? super Integer&gt; nums) { ... }        // Integer, Number, Object
+</code></pre>
+<p><strong>Regla PECS</strong> (Producer Extends, Consumer Super): si la lista <strong>produce</strong> datos para ti → <code>? extends</code>. Si la <strong>alimentas</strong> → <code>? super</code>.</p>
+<hr>
+<h2 id="5-interfaces-funcionales-y-expresiones-lambda">5. Interfaces funcionales y expresiones lambda</h2>
+<h3 id="51-definicion-tal-cual-la-da-el-profe-y-sigue-siendo-exacta">5.1 Definición (tal cual la da el profe, y sigue siendo exacta)</h3>
+<blockquote>
+<p>Una <strong>interfaz funcional</strong> es una interfaz con <strong>un y sólo un método abstracto</strong>. Opcionalmente se anota con <code>@FunctionalInterface</code> (que solo sirve para que el compilador te avise si metes un segundo método).</p>
+</blockquote>
+<pre><code class="language-java">@FunctionalInterface          // opcional, pero recomendable
+interface MiFuncion {
+    int aplicar(int x);       // único método abstracto
+}
+</code></pre>
+<p><strong>¿Por qué existe esto?</strong> Porque si solo hay un método, el compilador sabe que tu lambda <em>es</em> ese método. No hay ambigüedad.</p>
+<h3 id="52-las-4-interfaces-del-profe-las-que-faltan">5.2 Las 4 interfaces del profe + las que faltan</h3>
+<table>
+<thead>
+<tr>
+<th>Interfaz</th>
+<th>Entrada</th>
+<th>Salida</th>
+<th>Método</th>
+<th>Analogía</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Function&lt;T,R&gt;</code></td>
+<td>T</td>
+<td>R</td>
+<td><code>apply(T)</code></td>
+<td>"una máquina que transforma"</td>
+</tr>
+<tr>
+<td><code>Predicate&lt;T&gt;</code></td>
+<td>T</td>
+<td><strong>boolean</strong></td>
+<td><code>test(T)</code></td>
+<td>"un filtro / una pregunta"</td>
+</tr>
+<tr>
+<td><code>Consumer&lt;T&gt;</code></td>
+<td>T</td>
+<td><strong>void</strong></td>
+<td><code>accept(T)</code></td>
+<td>"un vertedero / imprimir, guardar"</td>
+</tr>
+<tr>
+<td><code>Supplier&lt;R&gt;</code></td>
+<td><strong>ninguna</strong></td>
+<td>R</td>
+<td><code>get()</code></td>
+<td>"una fábrica / proveedor"</td>
+</tr>
+</tbody>
+</table>
+<p>Y sus hermanos que usarás en Spring sin darte cuenta:</p>
+<table>
+<thead>
+<tr>
+<th>Variante</th>
+<th>Para qué</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>BiFunction&lt;T,U,R&gt;</code>, <code>BiConsumer&lt;T,U&gt;</code>, <code>BiPredicate&lt;T,U&gt;</code></td>
+<td>dos argumentos (<code>Map::merge</code>, <code>putIfAbsent</code>)</td>
+</tr>
+<tr>
+<td><code>UnaryOperator&lt;T&gt;</code> = <code>Function&lt;T,T&gt;</code></td>
+<td>transforma al mismo tipo (<code>String::toUpperCase</code>)</td>
+</tr>
+<tr>
+<td><code>BinaryOperator&lt;T&gt;</code> = <code>BiFunction&lt;T,T,T&gt;</code></td>
+<td>combina dos del mismo tipo (<code>Integer::sum</code>, <code>reduce</code>)</td>
+</tr>
+<tr>
+<td><code>IntPredicate</code>, <code>ToIntFunction</code>, <code>IntConsumer</code>...</td>
+<td><strong>evitan autoboxing</strong> → más rápidos</td>
+</tr>
+<tr>
+<td><code>Comparator&lt;T&gt;</code></td>
+<td>no es funcional (tiene muchos métodos), pero se usa con lambda</td>
+</tr>
+</tbody>
+</table>
+<h3 id="53-de-clase-con-nombre-lambda-la-evolucion-que-ensena-el-profe">5.3 De clase con nombre → lambda (la evolución que enseña el profe)</h3>
+<p><strong>Paso 1 — clase aparte (verbose, pero se puede reutilizar y testear):</strong></p>
+<pre><code class="language-java">public class FiltroMayorEdad implements Predicate&lt;Persona&gt; {
+    @Override
+    public boolean test(Persona p) {
+        return p.edad() &gt;= 18;
+    }
+}
+Predicate&lt;Persona&gt; mayorEdad = new FiltroMayorEdad();
+</code></pre>
+<p><strong>Paso 2 — lambda (una línea, sin clase):</strong></p>
+<pre><code class="language-java">Predicate&lt;Persona&gt; mayorEdad = p -&gt; p.edad() &gt;= 18;
+boolean cumple = mayorEdad.test(personas.get(0));
+</code></pre>
+<p><strong>Paso 3 — referencia a método (más legible si la lógica ya existe):</strong></p>
+<pre><code class="language-java">Predicate&lt;Persona&gt; mayorEdad = Persona::esMayorDeEdad;   // el método ya está escrito en Persona
+</code></pre>
+<blockquote>
+<p>🧠 <strong>El clic:</strong> <em>una lambda es una función que puedes guardar en una variable, pasar como parámetro y devolver.</em> Antes de Java 8 eso obligaba a crear una clase por cada comportamiento (cinco criterios de ordenación = cinco clases <code>Comparator</code>). Ahora: cinco líneas.</p>
+</blockquote>
+<h3 id="54-sintaxis-las-4-reglas-que-se-olvidan">5.4 Sintaxis: las 4 reglas que se olvidan</h3>
+<pre><code class="language-java">// (parámetros) -&gt; { cuerpo }
+
+z -&gt; z + 2                                    // 1 parámetro: sin paréntesis
+() -&gt; System.out.println(&quot;Hola&quot;)              // 0 parámetros: paréntesis obligatorios
+(double b, double h) -&gt; { return b * h; }     // 2+: paréntesis obligatorios
+(a, b) -&gt; a + b                               // tipos INFERIDOS: no los escribas
+p -&gt; p.edad() &gt;= 18                           // cuerpo de 1 línea: sin llaves, sin return
+p -&gt; {                                        // cuerpo de varias líneas:
+    p.setNombre(&quot;x&quot;);                         //   llaves OBLIGATORIAS
+    return p;                                 //   return OBLIGATORIO si devuelve algo
+}
+</code></pre>
+<ol>
+<li>Un parámetro → sin paréntesis. Cero o varios → paréntesis.</li>
+<li>Una línea → sin llaves ni <code>return</code>. Varias → llaves y <code>return</code> explícito.</li>
+<li><strong>No escribas los tipos</strong> si el compilador los infiere (más limpio).</li>
+<li>Los parámetros capturados deben ser <strong>effectively final</strong>:</li>
+</ol>
+<pre><code class="language-java">int limite = 18;
+Predicate&lt;Persona&gt; f = p -&gt; p.edad() &gt;= limite;  // ✅ (limite no cambia)
+// limite = 21;                                   ❌ si lo reasignas, NO compila la lambda
+</code></pre>
+<h3 id="55-ejemplos-con-la-clase-persona-del-profe-para-que-encaje-con-sus-pdfs">5.5 Ejemplos con la clase <code>Persona</code> del profe (para que encaje con sus PDFs)</h3>
+<pre><code class="language-java">List&lt;Persona&gt; personas = List.of(
+    new Persona(11, &quot;Paco&quot;, &quot;Gento&quot;,      LocalDate.of(1933, 10, 21)),
+    new Persona(9,  &quot;Alfredo&quot;, &quot;Di Stéfano&quot;, LocalDate.of(1926, 7, 4)),
+    new Persona(5,  &quot;Zinedine&quot;, &quot;Zidane&quot;,  LocalDate.of(1972, 6, 23)),
+    new Persona(10, &quot;Luka&quot;, &quot;Modric&quot;,      LocalDate.of(1985, 9, 9)),
+    new Persona(7,  &quot;Raúl&quot;, &quot;González Blanco&quot;, LocalDate.of(1977, 6, 27))
+);
+
+// Function: Persona → String
+Function&lt;Persona, String&gt; nombreCompleto = p -&gt; p.getNombre() + &quot; &quot; + p.getApellidos();
+
+// Predicate: Persona → boolean
+Predicate&lt;Persona&gt; mayorDeEdad = p -&gt; p.edad() &gt;= 18;
+
+// Consumer: Persona → void (efecto secundario)
+Consumer&lt;Persona&gt; presentarse = p -&gt; System.out.println(p);
+
+// Supplier: () → Persona
+Supplier&lt;Persona&gt; anonimo = () -&gt; new Persona(0, &quot;Anónimo&quot;, &quot;¿?&quot;, LocalDate.now());
+
+// Usos
+String n = nombreCompleto.apply(personas.get(0));
+boolean ok = mayorDeEdad.test(personas.get(0));
+personas.forEach(presentarse);
+Persona nueva = anonimo.get();
+</code></pre>
+<h3 id="56-combinar-predicados-la-parte-que-casi-nadie-explota">5.6 Combinar predicados: la parte que casi nadie explota</h3>
+<pre><code class="language-java">Predicate&lt;String&gt; esLargo     = s -&gt; s.length() &gt; 5;
+Predicate&lt;String&gt; empiezaJava = s -&gt; s.startsWith(&quot;Java&quot;);
+
+esLargo.and(empiezaJava)      // Y lógico
+esLargo.or(empiezaJava)       // O lógico
+esLargo.negate()              // NO lógico
+esLargo.and(empiezaJava).negate()   // combinable hasta el infinito
+
+personas.removeIf(p -&gt; p.edad() &gt;= 18 &amp;&amp; p.getNombre().equals(&quot;Paco&quot;));  // sin guardar nada
+</code></pre>
+<pre><code class="language-java">// ✅ Predicados reutilizables como constantes (principio DRY)
+public final class FiltrosPersona {
+    public static final Predicate&lt;Persona&gt; MAYOR_EDAD  = p -&gt; p.edad() &gt;= 18;
+    public static final Predicate&lt;Persona&gt; NACIDO_XX   = p -&gt; p.getFechaNacimiento().getYear() &gt;= 1970;
+    public static final Predicate&lt;Persona&gt; FIEBRE_1977 = MAYOR_EDAD.and(NACIDO_XX);
+}
+</code></pre>
+<blockquote>
+<p>🗣️ <strong>Toque Reddit:</strong> en r/java hay un hilo eterno que dice: <em>"Predicates are great until your codebase has 400 of them and nobody knows which one does what"</em>. Cierto. <strong>Nómbralos bien y agrúpalos en una clase de filtros</strong>; no los sueltes pegoteados por ahí.</p>
+</blockquote>
+<hr>
+<h2 id="6-referencias-a-metodos-nombreclasemetodo">6. Referencias a métodos (<code>NombreClase::metodo</code>)</h2>
+<p>Una referencia a método es "lambda con nombre". Suele ser más legible y a veces más rápido (el JIT la reconoce mejor).</p>
+<table>
+<thead>
+<tr>
+<th>Tipo</th>
+<th>Sintaxis</th>
+<th>Ejemplo</th>
+<th>Equivalente en lambda</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Estático</td>
+<td><code>Clase::metodoEstatico</code></td>
+<td><code>Integer::parseInt</code></td>
+<td><code>s -&gt; Integer.parseInt(s)</code></td>
+</tr>
+<tr>
+<td>Instancia de un objeto concreto</td>
+<td><code>obj::metodo</code></td>
+<td><code>System.out::println</code></td>
+<td><code>x -&gt; System.out.println(x)</code></td>
+</tr>
+<tr>
+<td>Instancia de un tipo (sin-bound)</td>
+<td><code>Tipo::metodo</code></td>
+<td><code>Persona::getNombre</code></td>
+<td><code>p -&gt; p.getNombre()</code></td>
+</tr>
+<tr>
+<td>Constructor</td>
+<td><code>Clase::new</code></td>
+<td><code>ArrayList::new</code></td>
+<td><code>() -&gt; new ArrayList&lt;&gt;()</code></td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-java">// El ejemplo del profe, y sigue siendo perfecto:
+personas.forEach(System.out::println);                    // en vez de p -&gt; System.out.println(p)
+personas.stream().mapToInt(Persona::edad).sum();          // en vez de p -&gt; p.edad()
+
+// Otros habituales
+List&lt;String&gt; minus = mayus.stream().map(String::toLowerCase).toList();
+List&lt;Persona&gt; ordenadas = personas.stream()
+        .sorted(Comparator.comparing(Persona::getFechaNacimiento))
+        .toList();
+
+// Referencia a constructor: muy útil con Supplier
+Supplier&lt;ArrayList&lt;String&gt;&gt; fabrica = ArrayList::new;
+List&lt;String&gt; l = fabrica.get();
+
+// Método de instancia SIN receptor → el primer parámetro es el receptor
+Function&lt;Persona, String&gt; f = Persona::getNombre;   // f.apply(p) == p.getNombre()
+</code></pre>
+<blockquote>
+<p>🧠 <strong>Truco para distinguir:</strong> si la lambda empieza con el mismo nombre que el parámetro (<code>p -&gt; p.getNombre()</code>), casi seguro puedes convertirla en <code>Persona::getNombre</code>.</p>
+</blockquote>
+<hr>
+<h2 id="7-streams-el-pipeline-mental">7. Streams: el pipeline mental</h2>
+<h3 id="71-el-esquema-que-hay-que-poder-dibujar-en-una-servilleta">7.1 El esquema que hay que poder dibujar en una servilleta</h3>
+<pre><code>        FUENTE              INTERMEDIAS (devuelven Stream, perezosas)        TERMINAL
+  ─────────────────        ───────────────────────────────────────      ────────────────
+  personas.stream()   →    filter → map → sorted → distinct → limit  →  toList()
+  Arrays.stream(arr)  →    flatMap → skip → takeWhile → peek        →  count()
+  Stream.of(...)      →    mapToInt → boxed                         →  anyMatch()
+  Stream.iterate(...) →                                         →  reduce()
+  collector.stream()
+</code></pre>
+<p><strong>Tres reglas de oro:</strong></p>
+<ol>
+<li><strong>Nada se ejecuta hasta la terminal.</strong> Si quitas <code>.toList()</code>, no pasa absolutamente nada.</li>
+<li><strong>Un stream = un solo recorrido.</strong> Intentar recorrerlo dos veces → <code>IllegalStateException: stream has already been operated upon</code>.</li>
+<li><strong>Nunca muta la fuente.</strong> El stream <em>lee</em> <code>personas</code>; no lo toca.</li>
+</ol>
+<pre><code class="language-java">Stream&lt;Persona&gt; s = personas.stream().filter(p -&gt; p.edad() &gt;= 18);
+// Aquí NO se ha filtrado nada todavía. Es una receta, no un plato.
+List&lt;Persona&gt; mayores = s.toList();   // ← AQUÍ se ejecuta todo
+// s.toList();                        // ❌ IllegalStateException: ya fue usada
+</code></pre>
+<h3 id="72-como-se-crea-un-stream">7.2 Cómo se crea un stream</h3>
+<pre><code class="language-java">personas.stream()                        // desde una colección
+personas.parallelStream()                // paralelo (¡con cuidado! sección 13)
+Arrays.stream(new int[]{1,2,3})          // desde un array → IntStream si es primitivo
+Stream.of(&quot;a&quot;, &quot;b&quot;, &quot;c&quot;)                 // desde literales
+Stream.&lt;Persona&gt;empty()                  // vacío
+Stream.iterate(1, x -&gt; x + 2).limit(10)  // infinito, ordenado: 1,3,5,... (limit OBLIGATORIO)
+Stream.generate(() -&gt; Math.random())     // infinito, no ordenado (usa Supplier)
+IntStream.range(0, 10)                   // 0..9 (rangeClosed = hasta el 10)
+list.stream().flatMap(x -&gt; x.getHijos().stream())  // aplanar listas anidadas
+</code></pre>
+<h3 id="73-catalogo-de-operaciones-con-su-signo-y-su-devolucion">7.3 Catálogo de operaciones (con su signo y su devolución)</h3>
+<h4 id="intermedias-siempre-devuelven-stream">Intermedias — <strong>siempre devuelven <code>Stream</code></strong></h4>
+<table>
+<thead>
+<tr>
+<th>Método</th>
+<th>Qué hace</th>
+<th>Ejemplo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>filter(Predicate)</code></td>
+<td>se queda con los que cumplen</td>
+<td><code>.filter(p -&gt; p.edad() &gt; 85)</code></td>
+</tr>
+<tr>
+<td><code>map(Function)</code></td>
+<td>transforma T → R</td>
+<td><code>.map(Persona::getNombre)</code></td>
+</tr>
+<tr>
+<td><code>flatMap(Function)</code></td>
+<td>transforma T → Stream y <strong>aplana</strong></td>
+<td><code>.flatMap(p -&gt; p.getTelefonos().stream())</code></td>
+</tr>
+<tr>
+<td><code>distinct()</code></td>
+<td>quita duplicados (usa <code>equals</code>/<code>hashCode</code>)</td>
+<td><code>.distinct()</code></td>
+</tr>
+<tr>
+<td><code>sorted()</code> / <code>sorted(Comparator)</code></td>
+<td>ordena</td>
+<td><code>.sorted(Comparator.comparing(Persona::getNombre))</code></td>
+</tr>
+<tr>
+<td><code>limit(n)</code></td>
+<td>corta a n elementos</td>
+<td><code>.limit(3)</code></td>
+</tr>
+<tr>
+<td><code>skip(n)</code></td>
+<td>descarta los n primeros</td>
+<td><code>.skip(2)</code></td>
+</tr>
+<tr>
+<td><code>takeWhile(Predicate)</code></td>
+<td>se queda <strong>mientras</strong> cumpla (para al primer <code>false</code>)</td>
+<td><code>.takeWhile(p -&gt; p.edad() &lt; 30)</code></td>
+</tr>
+<tr>
+<td><code>dropWhile(Predicate)</code></td>
+<td>descarta <strong>mientras</strong> cumple</td>
+<td><code>.dropWhile(p -&gt; p.edad() &lt; 18)</code></td>
+</tr>
+<tr>
+<td><code>peek(Consumer)</code></td>
+<td>observa sin cambiar (depurar/log)</td>
+<td><code>.peek(System.out::println)</code></td>
+</tr>
+<tr>
+<td><code>boxed()</code> / <code>mapToObj()</code></td>
+<td>primitivo → objeto</td>
+<td><code>.mapToObj(Integer::valueOf)</code></td>
+</tr>
+</tbody>
+</table>
+<h4 id="terminales-rompen-la-cadena-y-devuelven-un-valor">Terminales — <strong>rompen la cadena y devuelven un valor</strong></h4>
+<table>
+<thead>
+<tr>
+<th>Método</th>
+<th>Devuelve</th>
+<th>Cuándo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>toList()</code> / <code>collect(Collectors.toList())</code></td>
+<td><code>List&lt;T&gt;</code></td>
+<td>quiero la lista resultante</td>
+</tr>
+<tr>
+<td><code>toUnmodifiableList()</code></td>
+<td><code>List&lt;T&gt;</code> inmutable</td>
+<td>lista que no se debe tocar</td>
+</tr>
+<tr>
+<td><code>forEach(Consumer)</code></td>
+<td><code>void</code></td>
+<td>efecto secundario (imprimir, log)</td>
+</tr>
+<tr>
+<td><code>count()</code></td>
+<td><code>long</code></td>
+<td><strong>cuántos</strong> (no hagas <code>filter().collect().size()</code>)</td>
+</tr>
+<tr>
+<td><code>anyMatch/allMatch/noneMatch(Predicate)</code></td>
+<td><code>boolean</code></td>
+<td>comprobaciones → <strong>cortan en seco</strong></td>
+</tr>
+<tr>
+<td><code>findFirst()</code> / <code>findAny()</code></td>
+<td><code>Optional&lt;T&gt;</code></td>
+<td>"el primero que cumpla"</td>
+</tr>
+<tr>
+<td><code>min/max(Comparator)</code></td>
+<td><code>Optional&lt;T&gt;</code></td>
+<td>extremos según criterio</td>
+</tr>
+<tr>
+<td><code>reduce(...)</code></td>
+<td><code>Optional&lt;T&gt;</code> o <code>T</code></td>
+<td>sumar, concatenar, fusionar</td>
+</tr>
+<tr>
+<td><code>collect(Collectors....)</code></td>
+<td>lo que pida el collector</td>
+<td>agrupar, unir, resumir</td>
+</tr>
+<tr>
+<td><code>toArray()</code></td>
+<td><code>Object[]</code> / <code>T[]</code></td>
+<td>raro, pero existe</td>
+</tr>
+</tbody>
+</table>
+<h3 id="74-los-collectors-que-necesitas-si-o-si">7.4 Los <code>Collectors</code> que necesitas sí o sí</h3>
+<pre><code class="language-java">import static java.util.stream.Collectors.*;
+
+List&lt;Persona&gt; l = personas.stream().filter(...).collect(toList());   // → List
+String csv = personas.stream().map(Persona::getNombre).collect(joining(&quot;, &quot;));  // &quot;Paco,Zinedine,...&quot;
+long n     = personas.stream().collect(counting());                  // igual que .count()
+
+// AGRUPAR — la estrella
+Map&lt;String, List&lt;Persona&gt;&gt; porApellido = personas.stream()
+        .collect(groupingBy(Persona::getApellidos));
+
+Map&lt;String, Long&gt; cuenta = personas.stream()
+        .collect(groupingBy(Persona::getApellidos, counting()));
+
+Map&lt;Integer, List&lt;String&gt;&gt; nombresPorDni = personas.stream()
+        .collect(groupingBy(Persona::getDni, mapping(Persona::getNombre, toList())));
+
+// PARTICIONAR: la función de clasificación es un predicado → claves true/false
+Map&lt;Boolean, List&lt;Persona&gt;&gt; mayoresMenores = personas.stream()
+        .collect(partitioningBy(p -&gt; p.edad() &gt;= 18));
+
+// RESÚMENES numéricos
+int suma = personas.stream().collect(summingInt(Persona::edad));
+double media = personas.stream().collect(averagingInt(Persona::edad));
+IntSummaryStatistics res = personas.stream().collect(summarizingInt(Persona::edad));
+// res.getCount(), res.getSum(), res.getAverage(), res.getMax(), res.getMin()
+
+// A MAP
+Map&lt;String, Persona&gt; porNombre = personas.stream()
+        .collect(toMap(Persona::getNombre, Function.identity(), (a, b) -&gt; a)); // colisión → quedarse con a
+</code></pre>
+<blockquote>
+<p>🧠 <strong>Cuándo <code>groupingBy</code> y cuándo <code>partitioningBy</code>:</strong> <em>agrupar</em> = N grupos posibles (por apellido, por ciudad). <em>Particionar</em> = exactamente 2 grupos, <strong>true/false</strong>.</p>
+</blockquote>
+<h3 id="75-streams-primitivos-evita-el-autoboxing">7.5 Streams primitivos: evita el autoboxing</h3>
+<pre><code class="language-java">// ❌ boxing: cada int se convierte en objeto Integer (malloc + GC)
+int suma1 = personas.stream().map(p -&gt; p.edad()).reduce(0, Integer::sum);
+
+// ✅ sin boxing: trabaja con int puro de principio a fin
+int suma2 = personas.stream().mapToInt(Persona::edad).sum();
+
+// Disponibles: IntStream, LongStream, DoubleStream
+long    cuenta  = personas.stream().mapToLong(p -&gt; p.getFechaNacimiento().getEpochDay()).count();
+double  media   = personas.stream().mapToDouble(Persona::edad).average().orElse(0.0);
+IntStream.rangeClosed(1, 100).sum();          // 5050
+</code></pre>
+<p><strong>Regla:</strong> si vas a hacer operaciones matemáticas sobre números → <code>mapToInt/Long/Double</code>. Si solo transformas objetos → <code>map</code>.</p>
+<h3 id="76-reduce-el-concepto-que-entiendes-una-vez-y-no-olvidas-nunca">7.6 <code>reduce</code>: el concepto que entiendes una vez y no olvidas nunca</h3>
+<pre><code class="language-java">// reduce(acumulador, BinaryOperator) →  empieza en un valor y va mezclando
+List&lt;Integer&gt; nums = List.of(1, 2, 3, 4);
+
+int suma   = nums.stream().reduce(0, (a, b) -&gt; a + b);        // 10
+int suma2  = nums.stream().reduce(0, Integer::sum);           // 10 (mismo, más limpio)
+int maximo = nums.stream().reduce(Integer::min, Integer::max);
+
+String todo = nums.stream().map(String::valueOf).reduce(&quot;&quot;, (a, b) -&gt; a + b);
+String join = nums.stream().map(String::valueOf).collect(joining());  // más idiomático
+
+Optional&lt;Integer&gt; sinValorInicial = nums.stream().reduce(Integer::sum);  // si está vacío → Optional
+</code></pre>
+<p><strong>Mentalízalo así:</strong> <em>reduce = "coge un montón de cosas y devuélveme UNA"</em>.</p>
+<h3 id="77-el-pipeline-completo-comentado">7.7 El pipeline completo, comentado</h3>
+<pre><code class="language-java">List&lt;String&gt; top = personas.stream()                     // fuente
+        .filter(p -&gt; p.edad() &gt;= 18)                     // 1. me quedo con mayores
+        .filter(p -&gt; !p.getNombre().isBlank())           // 2. y sin nombres vacíos
+        .sorted(Comparator.comparing(Persona::getFechaNacimiento))  // 3. ordeno por fecha
+        .map(Persona::getNombre)                         // 4. me quedo solo con el nombre
+        .distinct()                                      // 5. sin repetidos
+        .limit(3)                                        // 6. los 3 primeros
+        .toList();                                       // 7. terminal: materializo
+
+// ¿Cuántos nacidos en 1977?  (versión eficiente, sin crear listas intermedias)
+long n = personas.stream()
+        .filter(p -&gt; p.getFechaNacimiento().getYear() == 1977)
+        .count();
+
+// ¿Alguno tiene el DNI impar?  (corta en el primero que cumpla)
+boolean alguno = personas.stream().anyMatch(p -&gt; p.getDni() % 2 != 0);
+
+// ¿La primera con DNI impar?  (filter + findFirst = el patrón &quot;buscar&quot;)
+Optional&lt;Persona&gt; primero = personas.stream()
+        .filter(p -&gt; p.getDni() % 2 != 0)
+        .findFirst();
+</code></pre>
+<blockquote>
+<p>⚠️ <strong>El orden importa.</strong> <code>.filter(...).map(...)</code> no es lo mismo que <code>.map(...).filter(...)</code>: la primera filtra <em>antes</em> de transformar (menos trabajo). Pon <code>filter</code> lo más arriba que puedas.</p>
+<p>🗣️ <strong>Toque Reddit:</strong> el meme recurrente es <em>"I wrote a 12-line stream pipeline and now nobody on the team can tell what it does, including me six months later"</em>. Solución práctica: <strong>si la cadena no cabe en dos líneas pantalla, extráelo a un método con nombre</strong> (<code>filtrarMayoresDe1977(...)</code>). El nombre del método es documentación gratis.</p>
+</blockquote>
+<hr>
+<h2 id="8-filtros-recetas-de-la-vida-real">8. Filtros: recetas de la vida real</h2>
+<p>Esta sección es la que usarás cada día. Guarda mentalmente <strong>la receta, no el código</strong>: el código lo reescribes en dos segundos.</p>
+<h3 id="81-recetario">8.1 Recetario</h3>
+<pre><code class="language-java">// ── ¿Existe alguno que cumpla? ─────────────────────────────────
+boolean hay = personas.stream().anyMatch(p -&gt; p.edad() &gt;= 18);
+// ❌ personas.stream().filter(p -&gt; p.edad() &gt;= 18).collect(toList()).size() &gt; 0
+//    (procesa TODO, crea una lista entera, para devolver un booleano)
+
+// ── ¿Todos cumplen? ────────────────────────────────────────────
+boolean todos = personas.stream().allMatch(p -&gt; p.edad() &gt;= 18);
+// noneMatch = ninguno cumple
+
+// ── Dame el PRIMERO que cumpla ─────────────────────────────────
+Optional&lt;Persona&gt; p = personas.stream().filter(filtro).findFirst();
+
+// ── Dame el PRIMERO sin importar el orden (más rápido en paralelo)
+Optional&lt;Persona&gt; p2 = personas.stream().filter(filtro).findAny();
+
+// ── TOP N ──────────────────────────────────────────────────────
+List&lt;Persona&gt; podio = personas.stream()
+        .sorted(Comparator.comparing(Persona::getFechaNacimiento).reversed())
+        .limit(3)
+        .toList();
+
+// ── SIN DUPLICADOS ─────────────────────────────────────────────
+List&lt;Persona&gt; unicas = personas.stream().distinct().toList();   // requiere equals/hashCode
+
+// ── QUITAR NULLS y blancos ─────────────────────────────────────
+List&lt;String&gt; limpio = nombres.stream()
+        .filter(Objects::nonNull)
+        .filter(s -&gt; !s.isBlank())
+        .toList();
+
+// ── FILTRAR Y TRANSFORMAR A LA VEZ ─────────────────────────────
+List&lt;String&gt; nombresMayores = personas.stream()
+        .filter(p -&gt; p.edad() &gt;= 18)
+        .map(Persona::getNombre)
+        .toList();
+
+// ── FILTRAR UN MAPA ────────────────────────────────────────────
+Map&lt;String, Integer&gt; conStock = stock.entrySet().stream()
+        .filter(e -&gt; e.getValue() &gt; 0)
+        .collect(toMap(Map.Entry::getKey, Map.Entry::getValue));
+
+// ── FILTRAR Y AGRUPAR ──────────────────────────────────────────
+Map&lt;String, List&lt;Persona&gt;&gt; porGrupo = personas.stream()
+        .filter(p -&gt; p.edad() &gt;= 18)
+        .collect(groupingBy(Persona::getApellidos));
+
+// ── CONTAR POR GRUPO ───────────────────────────────────────────
+Map&lt;String, Long&gt; cuenta = personas.stream()
+        .collect(groupingBy(Persona::getApellidos, counting()));
+
+// ── FILTRAR CADENAS ────────────────────────────────────────────
+List&lt;String&gt; java = lenguajes.stream()
+        .filter(s -&gt; s.toLowerCase().contains(&quot;java&quot;))
+        .filter(s -&gt; s.length() &gt; 4)
+        .toList();
+
+// ── FILTRAR POR FECHAS ─────────────────────────────────────────
+List&lt;Persona&gt; de2000 = personas.stream()
+        .filter(p -&gt; p.getFechaNacimiento().isAfter(LocalDate.of(1999, 12, 31)))
+        .toList();
+
+// ── ELIMINAR de la colección original (aquí NO hay stream) ────
+personas.removeIf(p -&gt; p.edad() &lt; 18);      // ✅ la forma correcta
+</code></pre>
+<h3 id="82-filter-sorted-limit-los-3-mejores">8.2 <code>filter</code> + <code>sorted</code> + <code>limit</code> = "los 3 mejores"</h3>
+<pre><code class="language-java">// Los 3 productos más caros
+List&lt;Producto&gt; top3 = productos.stream()
+        .filter(p -&gt; p.getPrecio().compareTo(BigDecimal.ZERO) &gt; 0)
+        .sorted(Comparator.comparing(Producto::getPrecio).reversed())
+        .limit(3)
+        .toList();
+</code></pre>
+<blockquote>
+<p>🧠 <strong>Orden mental:</strong> primero <strong>reducir</strong> el universo (<code>filter</code>), luego <strong>ordenar</strong>, luego <strong>cortar</strong> (<code>limit</code>). Si haces <code>limit</code> antes de <code>sorted</code>, te quedas con 3 cualquiera.</p>
+</blockquote>
+<h3 id="83-filtrar-con-predicados-guardados-reutilizacion">8.3 Filtrar con predicados guardados (reutilización)</h3>
+<pre><code class="language-java">public class Filtros {
+    public static final Predicate&lt;Persona&gt; MAYOR_DE_EDAD = p -&gt; p.edad() &gt;= 18;
+    public static final Predicate&lt;Persona&gt; NACIDO_ANTES_DE_1980 =
+            p -&gt; p.getFechaNacimiento().getYear() &lt; 1980;
+    public static final Predicate&lt;Persona&gt; NOMBRE_NO_VACIO =
+            p -&gt; p.getNombre() != null &amp;&amp; !p.getNombre().isBlank();
+
+    public static List&lt;Persona&gt; aplicar(List&lt;Persona&gt; origen, Predicate&lt;Persona&gt; criterio) {
+        return origen.stream().filter(criterio).toList();
+    }
+}
+
+// Uso
+List&lt;Persona&gt; res = Filtros.aplicar(personas, Filtros.MAYOR_DE_EDAD.and(Filtros.NACIDO_ANTES_DE_1980));
+</code></pre>
+<h3 id="84-filtros-en-spring-data-jpa-que-filtre-la-base-de-datos-no-java">8.4 Filtros en Spring Data JPA: <strong>que filtre la base de datos, no Java</strong></h3>
+<p>Este es el salto de calidad. Cargar 50.000 filas en memoria y filtrarlas con un stream es <strong>el pecado capital</strong> de las aplicaciones web.</p>
+<pre><code class="language-java">// ❌ MAL: trae TODO y filtra en Java
+public List&lt;Producto&gt; caros() {
+    return productoRepository.findAll().stream()
+            .filter(p -&gt; p.getPrecio().compareTo(min) &gt; 0)
+            .toList();
+}
+
+// ✅ BIEN: el WHERE lo hace la BD (una sola query, solo los que interesan)
+public interface ProductoRepository extends JpaRepository&lt;Producto, Long&gt; {
+    List&lt;Producto&gt; findByPrecioGreaterThan(BigDecimal min);
+    List&lt;Producto&gt; findByNombreContainingIgnoreCase(String texto);
+    List&lt;Producto&gt; findByCategoriaAndPrecioLessThan(String categoria, BigDecimal max);
+}
+
+// ✅ También: Specification (filtros dinámicos combinables)
+Specification&lt;Producto&gt; spec = (root, q, cb) -&gt;
+        cb.and(cb.greaterThan(root.get(&quot;precio&quot;), min),
+               cb.equal(root.get(&quot;activo&quot;), true));
+List&lt;Producto&gt; res = productoRepository.findAll(spec);
+</code></pre>
+<blockquote>
+<p>🗣️ <strong>Toque Reddit:</strong> <em>"Your database has an index for that. Your ArrayList does not."</em> — frase que aparece cada vez que alguien sube un <code>findAll()</code> de 200 MB para filtrar tres registros. <strong>Filtra lo más cerca posible del dato.</strong></p>
+</blockquote>
+<hr>
+<h2 id="9-optional-el-miedo-a-los-nulos">9. <code>Optional</code>: el miedo a los nulos</h2>
+<h3 id="91-que-es">9.1 Qué es</h3>
+<p>Un contenedor que puede tener <strong>un valor</strong> o estar <strong>vacío</strong>. Nació para eliminar los <code>NullPointerException</code> y para forzarte a mirar la ausencia de datos.</p>
+<pre><code class="language-java">Optional&lt;Persona&gt; p = personas.stream().filter(x -&gt; x.getDni() == 5).findFirst();
+
+if (p.isPresent()) {
+    Persona persona = p.get();        // ⚠️ funciona, pero es la forma &quot;a vieja&quot;
+}
+p.ifPresent(persona -&gt; System.out.println(persona));     // ✅ si hay
+p.ifPresentOrElse(
+        System.out::println,
+        () -&gt; System.out.println(&quot;no encontrada&quot;));      // ✅ si hay / si no hay
+</code></pre>
+<h3 id="92-los-metodos-que-si-usas">9.2 Los métodos que sí usas</h3>
+<pre><code class="language-java">Optional&lt;String&gt; nombre = Optional.ofNullable(buscar(nombreDado));
+
+nombre.map(String::toUpperCase).orElse(&quot;SIN NOMBRE&quot;);   // transformar + valor por defecto
+nombre.filter(s -&gt; s.length() &gt; 3);                    // filtrar dentro del Optional
+nombre.orElseGet(() -&gt; calcularPorDefecto());          // perezoso: solo se calcula si hace falta
+nombre.orElseThrow(() -&gt; new PersonaNoEncontrada());   // explota si está vacío
+nombre.ifPresent(System.out::println);
+nombre.isPresent(); nombre.isEmpty();
+</code></pre>
+<h3 id="93-orelse-vs-orelseget-vs-orelsethrow">9.3 <code>orElse</code> vs <code>orElseGet</code> vs <code>orElseThrow</code></h3>
+<pre><code class="language-java">Optional&lt;Persona&gt; op = buscarPersona(id);
+
+op.orElse(new Persona());                 // ⚠️ CREA el objeto SIEMPRE, aunque haya valor
+op.orElseGet(() -&gt; new Persona());        // ✅ solo lo crea si el Optional está vacío
+op.orElseThrow(() -&gt; new NoExiste());     // ✅ si no hay valor, no hay retorno implícito
+</code></pre>
+<blockquote>
+<p>🧠 <strong>Regla:</strong> el argumento de <code>orElse</code> es <strong>eager</strong> (se evalúa ya). Si construirlo es caro (consulta, <code>new</code>, lectura de fichero) → <code>orElseGet</code>.</p>
+</blockquote>
+<h3 id="94-prohibiciones-lo-veras-en-code-reviews">9.4 Prohibiciones (lo verás en code reviews)</h3>
+<pre><code class="language-java">// ❌ Optional como campo de clase
+private Optional&lt;String&gt; email;
+
+// ❌ Optional como parámetro de método
+public void enviar(Optional&lt;String&gt; email) { ... }
+
+// ❌ Optional dentro de una entidad JPA (rompe el mapeo)
+
+// ❌ new Optional&lt;&gt;()  → el constructor es privado
+
+// ❌ Optional.get() sin comprobar → exactamente el NPE que querías evitar,
+//    solo que ahora con una pila de excepción más larga
+
+// ✅ Optional es para DEVOLVER de un método que puede no encontrar nada
+public Optional&lt;Persona&gt; findById(long id) { ... }
+</code></pre>
+<blockquote>
+<p>🗣️ <strong>Toque Reddit:</strong> el comentario clásico es <em>"Optional is Java's way of saying 'I know this might be null, but I refuse to deal with it here'"</em>. Exagerado, pero en el fondo: <strong><code>Optional</code> no arregla un diseño con nulos por todas partes; solo señala el punto donde algo puede faltar.</strong></p>
+</blockquote>
+<h3 id="95-optionallistt-casi-siempre-es-listt">9.5 <code>Optional&lt;List&lt;T&gt;&gt;</code> → casi siempre es <code>List&lt;T&gt;</code></h3>
+<pre><code class="language-java">// ❌ redundante: un Optional que contiene una colección que ya puede estar vacía
+Optional&lt;List&lt;Persona&gt;&gt; raro;
+
+// ✅ una lista vacía ya significa &quot;no hay nada&quot;
+List&lt;Persona&gt; normal = List.of();
+</code></pre>
+<hr>
+<h2 id="10-datos-de-verdad-fechas-dinero-records-y-enums">10. Datos de verdad: fechas, dinero, records y enums</h2>
+<h3 id="101-fechas-javatime-java-8-jsr-310-unico-correcto-desde-2016">10.1 Fechas: <code>java.time</code> (Java 8+, JSR-310) — único correcto desde 2016</h3>
+<table>
+<thead>
+<tr>
+<th>Clase</th>
+<th>Para qué</th>
+<th>Ejemplo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>LocalDate</code></td>
+<td>solo fecha (cumpleaños, vencimientos)</td>
+<td><code>LocalDate.of(1985, 9, 9)</code></td>
+</tr>
+<tr>
+<td><code>LocalTime</code></td>
+<td>solo hora (horario de apertura)</td>
+<td><code>LocalTime.of(9, 30)</code></td>
+</tr>
+<tr>
+<td><code>LocalDateTime</code></td>
+<td>fecha+hora <strong>sin zona</strong> (¡cuidado!)</td>
+<td><code>LocalDateTime.now()</code></td>
+</tr>
+<tr>
+<td><code>Instant</code></td>
+<td>punto exacto en la línea UTC (auditorías, <code>created_at</code>)</td>
+<td><code>Instant.now()</code></td>
+</tr>
+<tr>
+<td><code>ZonedDateTime</code></td>
+<td>fecha+hora+zona (eventos globales)</td>
+<td><code>ZonedDateTime.now(ZoneId.of("Europe/Madrid"))</code></td>
+</tr>
+<tr>
+<td><code>Duration</code></td>
+<td>cantidad de tiempo (timeouts)</td>
+<td><code>Duration.ofMinutes(30)</code></td>
+</tr>
+<tr>
+<td><code>Period</code></td>
+<td>cantidad de años/meses/días (edad)</td>
+<td><code>Period.ofYears(18)</code></td>
+</tr>
+<tr>
+<td><code>DateTimeFormatter</code></td>
+<td>formatear/parsear (inmutable, thread-safe)</td>
+<td><code>DateTimeFormatter.ofPattern("dd/MM/yyyy")</code></td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-java">LocalDate nacimiento = LocalDate.of(1985, 9, 9);
+LocalDate hoy        = LocalDate.now();
+
+int edad = (int) ChronoUnit.YEARS.between(nacimiento, hoy);   // forma robusta de calcular edad
+nacimiento.plusYears(1).minusMonths(2).withDayOfMonth(1);
+nacimiento.isBefore(hoy); nacimiento.getDayOfWeek(); nacimiento.getYear();
+
+// Formato
+DateTimeFormatter f = DateTimeFormatter.ofPattern(&quot;dd/MM/yyyy&quot;);
+String txt = nacimiento.format(f);           // &quot;09/09/1985&quot;
+LocalDate otra = LocalDate.parse(&quot;09/09/1985&quot;, f);
+
+// ISO-8601 (lo que devuelven y esperan las APIs REST)
+LocalDate.parse(&quot;1985-09-09&quot;);
+Instant.parse(&quot;2026-12-15T10:00:00Z&quot;);
+</code></pre>
+<p><strong>Regla para no equivocarte nunca:</strong> <em>si el usuario lo ve en el calendario → <code>LocalDate</code>. Si es un momento exacto del universo → <code>Instant</code>. Si cruza zonas horarias → <code>ZonedDateTime</code>. Evita <code>LocalDateTime</code> salvo que la zona sea fija e implícita.</em></p>
+<h3 id="102-dinero-bigdecimal-y-por-que-double-es-un-crimen">10.2 Dinero: <code>BigDecimal</code> (y por qué <code>double</code> es un crimen)</h3>
+<pre><code class="language-java">// ❌ 0.1 + 0.2 != 0.3 en coma flotante
+double precio = 0.1 + 0.2;      // 0.30000000000000004
+
+// ✅
+BigDecimal a = new BigDecimal(&quot;0.1&quot;);        // desde String
+BigDecimal b = BigDecimal.valueOf(0.2);      // desde double (usa la representación decimal exacta)
+BigDecimal c = a.add(b);                     // 0.3
+
+// ⚠️ NUNCA uses new BigDecimal(0.1) → arrastra el error de punto flotante
+// Comparar
+a.compareTo(c);    // ✅ compara VALOR: -1, 0, 1   ← usa esto
+a.equals(c);       // ⚠️ compara valor Y escala: 1.0 vs 1.00 → FALSE
+
+// Redondeo siempre explícito
+BigDecimal total = precio.multiply(cantidad).setScale(2, RoundingMode.HALF_UP);
+</code></pre>
+<blockquote>
+<p>🧠 <strong><code>compareTo</code> para comparar, <code>equals</code> solo si el escala también debe coincidir.</strong> Es el fallo clásico de los carritos de la compra (y de la UD del proyecto).</p>
+</blockquote>
+<h3 id="103-record-el-constructor-que-no-tienes-que-escribir">10.3 <code>record</code>: el constructor que no tienes que escribir</h3>
+<pre><code class="language-java">// Antes (20 líneas de boilerplate)
+public class Persona {
+    private final int dni;
+    private final String nombre;
+    // constructor, getters, equals, hashCode, toString...
+}
+
+// Ahora (una línea)
+public record Persona(int dni, String nombre, String apellidos, LocalDate fechaNacimiento) {
+
+    // El compilador te da: constructor, accessors nombre(), apellidos(),
+    // equals(), hashCode(), toString()  → y es INMUTABLE y final
+
+    // Compact constructor = validación / copia defensiva en la creación
+    public Persona {
+        if (nombre == null || nombre.isBlank()) {
+            throw new IllegalArgumentException(&quot;nombre obligatorio&quot;);
+        }
+        apellidos = apellidos == null ? &quot;&quot; : apellidos.strip();
+    }
+
+    // Métodos propios: los records son clases normales
+    public int edad() {
+        return (int) ChronoUnit.YEARS.between(fechaNacimiento, LocalDate.now());
+    }
+}
+
+var p = new Persona(5, &quot;Zinedine&quot;, &quot;Zidane&quot;, LocalDate.of(1972, 6, 23));
+p.nombre();   // accessor, NO getNombre()  ← ¡cambio importante!
+</code></pre>
+<p><strong>Cuándo:</strong> DTOs de entrada/salida, valores inmutables, resultado de una query con proyección, enums con comportamiento... <strong>Cuándo NO:</strong> entidades JPA (necesitan constructor sin argumentos y setters), clases con herencia, objetos que necesitas mutar.</p>
+<blockquote>
+<p>💡 <strong>Copia defensiva en records:</strong> <code>record Pedido(List&lt;String&gt; tags)</code> es <strong>inmutable solo en la referencia</strong>. Si la lista es mutable, mete <code>tags = List.copyOf(tags);</code> en el compact constructor. Es el detalle que separa un junior de un mid.</p>
+</blockquote>
+<h3 id="104-pattern-matching-instanceof-y-switch-modernos">10.4 Pattern matching: <code>instanceof</code> y <code>switch</code> modernos</h3>
+<pre><code class="language-java">// ❌ Antes
+if (obj instanceof Persona) {
+    Persona p = (Persona) obj;      // cast manual, y si te equivocas → ClassCastException
+    System.out.println(p.nombre());
+}
+
+// ✅ Java 16+ (final)
+if (obj instanceof Persona p) {
+    System.out.println(p.nombre()); // el binding se crea solo si el instanceof es true
+}
+
+// ✅ Java 21+ switch con patrones (final) + records
+sealed interface Resultado permits Exito, ErrorCarga {}
+record Exito(String datos) implements Resultado {}
+record ErrorCarga(String motivo) implements Resultado {}
+
+String mensaje = switch (resultado) {
+    case Exito e       -&gt; &quot;OK: &quot; + e.datos();
+    case ErrorCarga er -&gt; &quot;Fallo: &quot; + er.motivo();
+    // sin default: si añades un 3º caso, TODO switch deja de compilar → el compilador te avisa
+};
+</code></pre>
+<h3 id="105-enums-con-logica-no-son-solo-constantes">10.5 Enums con lógica (no son solo constantes)</h3>
+<pre><code class="language-java">public enum EstadoPedido {
+    NUEVO(&quot;Pendiente de preparar&quot;),
+    ENVIADO(&quot;En camino&quot;),
+    ENTREGADO(&quot;Completado&quot;);
+
+    private final String descripcion;
+    EstadoPedido(String descripcion) { this.descripcion = descripcion; }
+    public String getDescripcion() { return descripcion; }
+
+    public boolean esFinal() { return this == ENTREGADO; }
+}
+
+// Recorrer, filtrar, buscar
+List&lt;EstadoPedido&gt; finales = Arrays.stream(EstadoPedido.values())
+        .filter(EstadoPedido::esFinal)
+        .toList();
+
+// Con pattern matching (Java 21+)
+String txt = switch (estado) {
+    case NUEVO, ENVIADO -&gt; &quot;En curso&quot;;
+    case ENTREGADO      -&gt; &quot;Cerrado&quot;;
+};
+</code></pre>
+<hr>
+<h2 id="11-tabla-grande-que-esta-deprecated-por-que-y-que-lo-sustituye">11. Tabla grande: qué está deprecated, por qué y qué lo sustituye</h2>
+<blockquote>
+<p><strong>Cómo leer esta tabla:</strong> 🗑️ = <strong>deprecated / retirado</strong> (el compilador o la doc lo avisa). ⚠️ = <strong>legacy / desaconsejado</strong> (no está marcado como <code>@Deprecated</code>, pero es de otro siglo). ✅ = lo que se usa hoy.</p>
+<p><strong>No lo borres de tu cabeza: guárdalo con su sustituto.</strong> Verás estas cosas en los PDFs del profe y en proyectos reales.</p>
+</blockquote>
+<h3 id="111-colecciones-y-estructuras">11.1 Colecciones y estructuras</h3>
+<table>
+<thead>
+<tr>
+<th>¿Qué?</th>
+<th>Estado</th>
+<th>¿Por qué está malo?</th>
+<th>Sustituto actual (✅)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Vector&lt;T&gt;</code></td>
+<td>⚠️ legacy (Java 1.0)</td>
+<td>Cada método es <code>synchronized</code> → candados innecesarios; API antigua (<code>addElement</code>, <code>elementAt</code>); sincronizado ≠ seguro en hilos</td>
+<td><code>ArrayList</code> (+ <code>CopyOnWriteArrayList</code> si necesitas hilo)</td>
+</tr>
+<tr>
+<td><code>Stack&lt;T&gt;</code></td>
+<td>⚠️ legacy (doc recomienda <code>Deque</code>)</td>
+<td>Hereda de <code>Vector</code> (mismo problema) y su API mezcla pila con lista</td>
+<td><code>ArrayDeque</code> (<code>push</code>/<code>pop</code>/<code>peek</code>)</td>
+</tr>
+<tr>
+<td><code>Hashtable&lt;K,V&gt;</code></td>
+<td>⚠️ legacy</td>
+<td>Sincronizado por defecto, no acepta <code>null</code>, API pre-Collections (<code>keys()</code>, <code>elements()</code>)</td>
+<td><code>HashMap</code> / <code>ConcurrentHashMap</code></td>
+</tr>
+<tr>
+<td><code>Dictionary</code>, <code>Enumeration</code></td>
+<td>⚠️ legacy</td>
+<td>Predecesores de <code>Map</code> e <code>Iterator</code></td>
+<td><code>Map</code>, <code>Iterator</code></td>
+</tr>
+<tr>
+<td><code>Properties</code></td>
+<td>✅ sigue vivo</td>
+<td>Extiende <code>Hashtable</code>, pero <strong>se usa</strong> para ficheros de configuración</td>
+<td><code>Properties</code> + <code>@ConfigurationProperties</code> en Spring</td>
+</tr>
+<tr>
+<td><code>Observable</code>, <code>Observer</code></td>
+<td>🗑️ <strong>deprecated for removal</strong> (Java 9)</td>
+<td>API no extensible, problemas de concurrencia</td>
+<td><code>Flow</code> API (Java 9), <code>CompletableFuture</code>, reactive streams</td>
+</tr>
+<tr>
+<td><code>Arrays.asList(...)</code> como lista editable</td>
+<td>⚠️ trampa</td>
+<td>Tamaño fijo: <code>add()</code>/<code>remove()</code> lanzan <code>UnsupportedOperationException</code></td>
+<td><code>List.of(...)</code> (inmutable) o <code>new ArrayList&lt;&gt;(List.of(...))</code></td>
+</tr>
+<tr>
+<td><code>Collections.sort(lista)</code></td>
+<td>⚠️ innecesario</td>
+<td>Estilo pre-Java 8</td>
+<td><code>lista.sort(comparator)</code> o <code>stream().sorted()</code></td>
+</tr>
+<tr>
+<td><code>Comparator</code> anónimo con 20 líneas</td>
+<td>⚠️ verboso</td>
+<td>Boilerplate enorme</td>
+<td><code>Comparator.comparing(Persona::getNombre)</code> / lambda</td>
+</tr>
+<tr>
+<td><code>Iterator.remove()</code></td>
+<td>⚠️ innecesario</td>
+<td>Hay que gestionar el iterador a mano</td>
+<td><code>lista.removeIf(predicado)</code></td>
+</tr>
+<tr>
+<td>Bucles indexados "por costumbre"</td>
+<td>⚠️ no es error, pero...</td>
+<td>Más ruido, más errores de índice</td>
+<td><code>for (T x : lista)</code> o <code>stream()</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="112-fechas-y-horas">11.2 Fechas y horas</h3>
+<table>
+<thead>
+<tr>
+<th>¿Qué?</th>
+<th>Estado</th>
+<th>¿Por qué?</th>
+<th>Sustituto (✅)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>java.util.Date</code></td>
+<td>⚠️ <strong>de facto obsoleto</strong> (muchos métodos 🗑️ desde JDK 1.1)</td>
+<td>Mutable, sin zona clara, API confusa (meses desde 0)</td>
+<td><code>Instant</code>, <code>LocalDate</code>, <code>ZonedDateTime</code></td>
+</tr>
+<tr>
+<td><code>Calendar</code> / <code>GregorianCalendar</code></td>
+<td>⚠️ legacy</td>
+<td>Verboso, mutable, no tipado, errores garrafales</td>
+<td><code>LocalDate</code> / <code>ZonedDateTime</code></td>
+</tr>
+<tr>
+<td><code>SimpleDateFormat</code></td>
+<td>🗑️ obsoleto + <strong>no es thread-safe</strong></td>
+<td>Tiene estado mutable → en un <code>@Service</code> singleton produce fechas <strong>rotas intermitentemente</strong> en producción</td>
+<td><code>DateTimeFormatter</code> (inmutable, se puede compartir como <code>static final</code>)</td>
+</tr>
+<tr>
+<td><code>java.sql.Date/Time/Timestamp</code></td>
+<td>⚠️</td>
+<td>Subclases raras de <code>Date</code></td>
+<td><code>LocalDate</code>, <code>LocalTime</code>, <code>Instant</code></td>
+</tr>
+<tr>
+<td><code>new Date()</code> en entidades JPA</td>
+<td>⚠️</td>
+<td>Mutable + problemas de zona</td>
+<td><code>Instant</code> (columna <code>TIMESTAMP</code>)</td>
+</tr>
+<tr>
+<td><code>date.getTime()</code> / <code>after()</code>/<code>before()</code></td>
+<td>⚠️</td>
+<td>API primitiva</td>
+<td><code>isBefore()</code>, <code>isAfter()</code>, <code>until()</code></td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-java">// ❌ El error que parte servidores
+private static final SimpleDateFormat SDF = new SimpleDateFormat(&quot;yyyy-MM-dd&quot;);  // compartido por todos los hilos
+// ✅
+private static final DateTimeFormatter F = DateTimeFormatter.ofPattern(&quot;yyyy-MM-dd&quot;);
+</code></pre>
+<h3 id="113-strings-primitivos-y-numericos">11.3 Strings, primitivos y numéricos</h3>
+<table>
+<thead>
+<tr>
+<th>¿Qué?</th>
+<th>Estado</th>
+<th>Sustituto (✅)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>StringBuffer</code></td>
+<td>⚠️ sincronizado sin necesidad</td>
+<td><code>StringBuilder</code></td>
+</tr>
+<tr>
+<td>Concatenar en bucle con <code>+</code></td>
+<td>⚠️ crea un objeto nuevo por iteración</td>
+<td><code>StringBuilder</code> (o <code>Collectors.joining()</code> en streams)</td>
+</tr>
+<tr>
+<td><code>new Integer(5)</code>, <code>new Double(...)</code></td>
+<td>🗑️ <strong>deprecated desde Java 9</strong></td>
+<td><code>Integer.valueOf(5)</code>, autoboxing <code>5</code>, <code>Integer.parseInt("5")</code></td>
+</tr>
+<tr>
+<td><code>String.equals</code> con <code>==</code></td>
+<td>❌ error garrafal</td>
+<td><code>equals()</code> / <code>equalsIgnoreCase()</code> / <code>Objects.equals()</code></td>
+</tr>
+<tr>
+<td><code>==</code> con <code>Integer</code> en rangos &gt; 127</td>
+<td>❌ trampa del <em>cache de autoboxing</em></td>
+<td><code>Integer.valueOf(x).equals(y)</code> o <code>x.compareTo(y) == 0</code></td>
+</tr>
+<tr>
+<td><code>float</code>/<code>double</code> para dinero</td>
+<td>❌ imprecisión binaria</td>
+<td><code>BigDecimal</code></td>
+</tr>
+<tr>
+<td><code>Class.newInstance()</code></td>
+<td>🗑️ <strong>deprecated desde Java 9</strong></td>
+<td><code>cls.getDeclaredConstructor().newInstance()</code></td>
+</tr>
+<tr>
+<td><code>finalize()</code></td>
+<td>🗑️ <strong>deprecated para eliminación</strong>; deshabilitado por defecto desde Java 18</td>
+<td><code>java.lang.ref.Cleaner</code> o gestionar recursos con <code>try-with-resources</code></td>
+</tr>
+<tr>
+<td><code>Thread.stop()/suspend()/resume()</code></td>
+<td>🗑️ <strong>retirados</strong></td>
+<td><code>java.util.concurrent</code>, <code>ReentrantLock</code>, <code>ExecutorService</code></td>
+</tr>
+<tr>
+<td><code>wait()/notify()</code> a mano</td>
+<td>⚠️ fácil de equivocarse</td>
+<td><code>BlockingQueue</code>, <code>CountDownLatch</code>, <code>CompletableFuture</code></td>
+</tr>
+<tr>
+<td><code>Math.random()</code></td>
+<td>⚠️ limitado y lento</td>
+<td><code>RandomGenerator</code> / <code>ThreadLocalRandom.current().nextInt(n)</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="114-es-de-ficheros">11.4 E/S de ficheros</h3>
+<table>
+<thead>
+<tr>
+<th>¿Qué?</th>
+<th>Estado</th>
+<th>Sustituto (✅)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>new File(...)</code></td>
+<td>⚠️ API antigua (métodos de directorio rotos en Windows)</td>
+<td><code>java.nio.file.Path</code>, <code>Files</code></td>
+</tr>
+<tr>
+<td><code>BufferedReader</code> + <code>while(readLine())</code> para todo</td>
+<td>⚠️ verboso</td>
+<td><code>Files.readAllLines(p)</code>, <code>Files.lines(p)</code> (¡con stream!), <code>Files.writeString(p, txt)</code></td>
+</tr>
+<tr>
+<td><strong><code>BufferedInputStream</code> / <code>BufferedOutputStream</code></strong> (PDF del profe)</td>
+<td>✅ <strong>sigue siendo válido</strong> y explica muy bien el buffer</td>
+<td>Alternativa moderna para copiar: <strong><code>entrada.transferTo(salida)</code></strong> (Java 9) o <code>Files.copy(origen, destino, REPLACE_EXISTING)</code></td>
+</tr>
+<tr>
+<td>Copiar a mano con bucle de <code>byte[]</code></td>
+<td>⚠️</td>
+<td><code>InputStream.transferTo(OutputStream)</code></td>
+</tr>
+<tr>
+<td><code>URL.openConnection()</code> / <code>URLConnection</code></td>
+<td>⚠️ API antigua, bloqueante, con problemas TLS</td>
+<td><code>java.net.http.HttpClient</code> (Java 11) / <code>RestClient</code> (Spring)</td>
+</tr>
+<tr>
+<td><code>mark()</code> / <code>reset()</code> de <code>BufferedInputStream</code></td>
+<td>✅ válido ( multimedia, retroceso)</td>
+<td>Sigue existiendo; en Spring, para streams HTTP usa <code>InputStream</code> + buffers</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>📝 <strong>Nota sobre el PDF del profesor:</strong> lo de <code>BufferedInputStream</code> <strong>no está obsoleto</strong>. Es exacto: el buffer intermedio ajusta velocidades y <code>mark()/reset()</code> permite retroceder. Lo que ha cambiado es <em>cómo se copian ficheros hoy</em> (una línea con <code>transferTo</code>). <strong>Conserva el concepto, actualiza la línea de código.</strong></p>
+</blockquote>
+<h3 id="115-lenguaje-y-estilo">11.5 Lenguaje y estilo</h3>
+<table>
+<thead>
+<tr>
+<th>¿Qué?</th>
+<th>Estado</th>
+<th>Sustituto (✅)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>if (o instanceof Persona) { Persona p = (Persona) o; }</code></td>
+<td>⚠️</td>
+<td><code>if (o instanceof Persona p)</code> (Java 16+)</td>
+</tr>
+<tr>
+<td><code>if/else if</code> encadenado sobre tipos</td>
+<td>⚠️</td>
+<td><code>switch</code> con patrones (Java 21+)</td>
+</tr>
+<tr>
+<td><code>equals</code>/<code>hashCode</code> escritos a mano</td>
+<td>⚠️</td>
+<td><code>record</code> (se generan) o <code>Objects.hash(...)</code> si es clase mutable</td>
+</tr>
+<tr>
+<td><code>getX()</code>/<code>setX()</code> en DTOs</td>
+<td>⚠️ boilerplate</td>
+<td><code>record</code></td>
+</tr>
+<tr>
+<td><code>try { ... } catch { ... } finally { cerrar }</code></td>
+<td>⚠️ propenso a errores</td>
+<td><strong>try-with-resources</strong> (Java 7): <code>try (var in = Files.newInputStream(p)) { ... }</code></td>
+</tr>
+<tr>
+<td><code>e.printStackTrace()</code></td>
+<td>🗑️ desaconsejado en producción</td>
+<td><code>log.error("fallo al cargar {}", id, e);</code></td>
+</tr>
+<tr>
+<td><code>System.out.println</code> para depurar</td>
+<td>⚠️</td>
+<td><code>Logger</code> (ya lo pide la hoja de ampliación del profe) / <code>log.debug()</code></td>
+</tr>
+<tr>
+<td><code>var</code> por todas partes</td>
+<td>⚠️</td>
+<td>Úsalo donde el tipo es obvio (<code>var p = new Persona(...)</code>), no donde lo oculta</td>
+</tr>
+<tr>
+<td>Comentarios <code>// TODO</code> eternos</td>
+<td>⚠️</td>
+<td>o se resuelve, o se crea issue</td>
+</tr>
+</tbody>
+</table>
+<h3 id="116-java-se-retirado-de-verdad-para-que-sepas-por-que-tu-profe-dice-esto-ya-no-existe">11.6 Java SE retirado de verdad (para que sepas por qué tu profe dice "esto ya no existe")</h3>
+<table>
+<thead>
+<tr>
+<th>Característica</th>
+<th>Estado</th>
+<th>Motivo / sustituto</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>API Applet</strong></td>
+<td>🗑️ <strong>eliminada en Java 26</strong> (JEP 504, mar 2026)</td>
+<td>Los applets murieron hace 15 años con el fin de Flash. Ya no existe ni la clase <code>java.applet.Applet</code></td>
+</tr>
+<tr>
+<td><strong><code>SecurityManager</code></strong></td>
+<td>🗑️ <strong>deshabilitado permanentemente desde Java 24</strong> (JEP 486)</td>
+<td>Nunca funcionó bien como seguridad real. Alternativa: módulos JPMS, políticas del contenedor, <code>SecurityManager</code> de JVM para herramientas</td>
+</tr>
+<tr>
+<td>API de módulos (<code>module-info.java</code>)</td>
+<td>✅ recomendada en librerías</td>
+<td>No es obligatoria en apps, pero ordena el classpath</td>
+</tr>
+<tr>
+<td>Java 8 (<code>1.8</code>)</td>
+<td>⚠️ sin soporte de seguridad desde 2022</td>
+<td><strong>Java 17 / 21 / 25</strong></td>
+</tr>
+<tr>
+<td><code>javax.*</code> (Servlet, JPA, Validation)</td>
+<td>🗑️ <strong>eliminado en Spring Boot 3</strong> (2022)</td>
+<td><code>jakarta.*</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="117-spring-boot-spring-framework">11.7 Spring Boot / Spring Framework</h3>
+<table>
+<thead>
+<tr>
+<th>¿Qué?</th>
+<th>Estado</th>
+<th>Sustituto (✅)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>javax.servlet.*</code>, <code>javax.persistence.*</code>, <code>javax.validation.*</code></td>
+<td>🗑️ eliminado desde Boot 3</td>
+<td><code>jakarta.servlet.*</code>, <code>jakarta.persistence.*</code>, <code>jakarta.validation.*</code></td>
+</tr>
+<tr>
+<td><code>RestTemplate</code></td>
+<td>🗑️ <strong>deprecated en Spring Framework 7.1 / Boot 4.2</strong> (nov 2026), se eliminará en 8.0</td>
+<td><strong><code>RestClient</code></strong> (API fluida y bloqueante) o <strong>HTTP Service Clients</strong> (<code>@HttpExchange</code>)</td>
+</tr>
+<tr>
+<td><code>TestRestTemplate</code></td>
+<td>🗑️ deprecated en Boot 4.2</td>
+<td><strong><code>RestTestClient</code></strong></td>
+</tr>
+<tr>
+<td><code>WebClient</code> para llamadas bloqueantes</td>
+<td>⚠️</td>
+<td><code>RestClient</code>; <code>WebClient</code> <strong>solo</strong> si ya estás en reactivo (WebFlux)</td>
+</tr>
+<tr>
+<td>Jackson 2 (<code>com.fasterxml.jackson.databind.ObjectMapper</code>)</td>
+<td>⚠️ <strong>vende deprecated</strong> en Boot 4 (va a Jackson 3)</td>
+<td>Jackson 3: <code>tools.jackson.databind.json.JsonMapper</code></td>
+</tr>
+<tr>
+<td><code>@MockBean</code> / <code>@SpyBean</code> (Spring)</td>
+<td>🗑️ deprecated desde Boot 3.4</td>
+<td><strong><code>@MockitoBean</code> / <code>@MockitoSpyBean</code></strong> (Spring Framework 6.2+)</td>
+</tr>
+<tr>
+<td><code>META-INF/spring.factories</code> para autoconfiguración</td>
+<td>🗑️ Boot 3 ya no lo lee</td>
+<td><code>META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports</code></td>
+</tr>
+<tr>
+<td><code>spring-boot-autoconfigure</code> monolítico</td>
+<td>⚠️ Boot 3 y anteriores</td>
+<td>Boot 4: starters modulares (<code>spring-boot-starter-webmvc</code>, etc.)</td>
+</tr>
+<tr>
+<td>Inyección por campo <code>@Autowired private X x;</code></td>
+<td>⚠️ desaconsejado (no testeable, oculta dependencias)</td>
+<td><strong>inyección por constructor</strong> (con <code>record</code> o <code>final</code> fields)</td>
+</tr>
+<tr>
+<td>Entidad JPA devuelta tal cual por el REST</td>
+<td>⚠️</td>
+<td><strong>DTO con <code>record</code></strong> + mapeo explícito</td>
+</tr>
+<tr>
+<td><code>Hibernate Criteria</code> API antigua</td>
+<td>🗑️ eliminada en Hibernate 5</td>
+<td>JPA <code>CriteriaBuilder</code> / JPQL / Spring Data <code>Specification</code></td>
+</tr>
+<tr>
+<td><code>SessionFactory</code> + <code>Session</code> a mano</td>
+<td>⚠️</td>
+<td><code>EntityManager</code> / repositorios Spring Data</td>
+</tr>
+<tr>
+<td><code>spring.jpa.open-in-view=true</code> (default)</td>
+<td>⚠️ esconde problemas de rendimiento</td>
+<td><code>false</code> + <code>@Transactional</code> bien colocado (ver apuntes UD4)</td>
+</tr>
+<tr>
+<td>Hilos: crear <code>Thread</code> a mano</td>
+<td>⚠️</td>
+<td><code>ExecutorService</code> y, en 2026, <strong>virtual threads</strong>: <code>spring.threads.virtual.enabled=true</code></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>🗣️ <strong>Toque Reddit (el mejor del tema):</strong> en r/SpringBoot hay un mensaje que se repite cada vez que sale una versión nueva: <em>"Every Spring Boot upgrade is just renaming half your imports and pretending it was always like that"</em>. Y la contraparte útil: <em>"RestTemplate is not dead, it's just deprecated, which in Spring terms means 'we'll remove it in three major versions while you write new code with it anyway'"</em>. <strong>Ríete, pero apunta el sustituto.</strong></p>
+</blockquote>
+<hr>
+<h2 id="12-en-spring-boot-4-donde-encaja-todo-esto">12. En Spring Boot 4: dónde encaja todo esto</h2>
+<p>Hasta aquí es Java puro. Ahora, cómo se ve <strong>en una aplicación web real de 2026</strong>.</p>
+<h3 id="121-el-mapa-mental-completo-de-la-peticion-al-dato">12.1 El mapa mental completo (de la petición al dato)</h3>
+<pre><code>Petición HTTP  /api/productos?cat=libros&amp;precioMin=10
+      ↓
+@RestController          ← recibe, valida (@Valid), no piensa
+      ↓  record DTO de entrada (con jakarta.validation)
+@Service                 ← LÓGICA: aquí viven los filtros, streams y reglas
+      ↓  Specification / query derivada  ← ¡el filtro baja a la BD!
+@Repository              ← genera el SQL
+      ↓
+@Entity (JPA)            ← la fila
+      ↓
+record DTO de salida     ← lo que el cliente se lleva (¡nunca la entidad!)
+</code></pre>
+<h3 id="122-ejemplo-completo-filtrar-productos-el-escenario-tipico-de-daw">12.2 Ejemplo completo: filtrar productos (el escenario típico de DAW)</h3>
+<p><strong>DTOs (records, inmutables):</strong></p>
+<pre><code class="language-java">public record ProductoRequest(
+        @NotBlank @Size(max = 100) String nombre,
+        @NotNull @DecimalMin(&quot;0.01&quot;) BigDecimal precio,
+        String categoria
+) {}
+
+public record ProductoResponse(
+        Long id, String nombre, BigDecimal precio, String categoria
+) {}
+</code></pre>
+<p><strong>Controlador (recibe y valida, no filtra):</strong></p>
+<pre><code class="language-java">@RestController
+@RequestMapping(&quot;/api/productos&quot;)
+public class ProductoController {
+
+    private final ProductoService servicio;
+
+    public ProductoController(ProductoService servicio) {   // inyección por constructor ✅
+        this.servicio = servicio;
+    }
+
+    @GetMapping
+    public List&lt;ProductoResponse&gt; buscar(
+            @RequestParam(required = false) String categoria,
+            @RequestParam(required = false) BigDecimal precioMin) {
+        return servicio.buscar(categoria, precioMin);   // el controlador solo delega
+    }
+
+    @PostMapping
+    public ResponseEntity&lt;ProductoResponse&gt; crear(@Valid @RequestBody ProductoRequest req) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(servicio.crear(req));
+    }
+}
+</code></pre>
+<p><strong>Servicio (aquí vive lo funcional):</strong></p>
+<pre><code class="language-java">@Service
+public class ProductoService {
+
+    private final ProductoRepository repo;
+
+    public ProductoService(ProductoRepository repo) { this.repo = repo; }
+
+    public List&lt;ProductoResponse&gt; buscar(String categoria, BigDecimal precioMin) {
+        // 1) Filtro DINÁMICO → Specification (lo traduce la BD a WHERE)
+        Specification&lt;Producto&gt; spec = Specification.where(null);
+
+        if (categoria != null &amp;&amp; !categoria.isBlank()) {
+            spec = spec.and((root, q, cb) -&gt; cb.equal(root.get(&quot;categoria&quot;), categoria));
+        }
+        if (precioMin != null) {
+            spec = spec.and((root, q, cb) -&gt; cb.greaterThanOrEqualTo(root.get(&quot;precio&quot;), precioMin));
+        }
+
+        // 2) Consulta + 3) transformación a DTO en el mismo pipeline
+        return repo.findAll(spec).stream()
+                .map(this::toResponse)          // Function entidad → DTO
+                .toList();
+    }
+
+    public ProductoResponse crear(ProductoRequest req) {
+        Producto p = new Producto(req.nombre(), req.precio(), req.categoria());
+        return toResponse(repo.save(p));
+    }
+
+    private ProductoResponse toResponse(Producto p) {
+        return new ProductoResponse(p.getId(), p.getNombre(), p.getPrecio(), p.getCategoria());
+    }
+}
+</code></pre>
+<p><strong>Repositorio:</strong></p>
+<pre><code class="language-java">public interface ProductoRepository extends JpaRepository&lt;Producto, Long&gt; {
+    // Consultas derivadas: el nombre ES la query (sin escribir SQL)
+    List&lt;Producto&gt; findByCategoria(String categoria);
+    List&lt;Producto&gt; findByPrecioGreaterThanEqual(BigDecimal min);
+    List&lt;Producto&gt; findByNombreContainingIgnoreCase(String texto);
+
+    // Contar sin traer los objetos
+    long countByCategoria(String categoria);
+}
+</code></pre>
+<h3 id="123-las-5-reglas-de-oro-del-codigo-funcional-en-spring">12.3 Las 5 reglas de oro del código funcional en Spring</h3>
+<ol>
+<li><strong>El filtro pesado va a la BD</strong> (<code>findBy...</code>, <code>Specification</code>). En Java solo lo que ya vino.</li>
+<li><strong><code>stream()</code> en el servicio está bien</strong> para <em>transformar</em> (entidad → DTO), no para <em>consultar</em>.</li>
+<li><strong><code>@Transactional</code> en el servicio</strong>, nunca en el controlador ni en el repositorio.</li>
+<li><strong>Devuelve <code>record</code> DTOs</strong>, no entidades: evitas <code>LazyInitializationException</code>, fugas de datos y acoples a la BD.</li>
+<li><strong><code>Optional</code> solo en métodos de servicio/repositorio que pueden no encontrar nada.</strong> En el controlador, <code>orElseThrow</code> + <code>@ResponseStatus</code> o <code>ResponseEntity.notFound()</code>.</li>
+</ol>
+<h3 id="124-virtual-threads-la-novedad-que-si-te-afecta-2026">12.4 Virtual threads: la novedad que sí te afecta (2026)</h3>
+<pre><code class="language-yaml"># application.yml
+spring:
+  threads:
+    virtual:
+      enabled: true     # sigue siendo opt-in (false por defecto incluso en Boot 4.2)
+</code></pre>
+<ul>
+<li>Cada petición corre en un <strong>hilo virtual</strong> → cientos de miles de peticiones esperando I/O sin comerse hilos del SO.</li>
+<li><strong>No acelera el CPU.</strong> Solo acelera lo que <em>espera</em> (BD, llamadas REST, disco).</li>
+<li><strong>Trampa:</strong> un <code>synchronized</code> alrededor de I/O "clava" el hilo virtual → usa <code>ReentrantLock</code>.</li>
+<li><strong>Trampa 2:</strong> con 100.000 hilos virtuales, el <strong>pool de conexiones de la BD</strong> se convierte en el cuello de botella. Ajústalo a lo que la BD aguanta, no al número de hilos.</li>
+</ul>
+<blockquote>
+<p>🧠 <strong>Mentalízalo:</strong> <em>antes teníamos pocos hilos y mucha espera; ahora tenemos hilos de sobra y la limitación es la base de datos.</em> Por eso, otra vez: <strong>filtra en la BD</strong>.</p>
+</blockquote>
+<h3 id="125-donde-usas-lo-de-estos-apuntes-en-el-proyecto-de-clase">12.5 Dónde usas lo de estos apuntes en el proyecto de clase</h3>
+<table>
+<thead>
+<tr>
+<th>Parte del proyecto</th>
+<th>Qué de aquí aplica</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Recorrer un carrito y calcular totales</td>
+<td><code>stream()</code> + <code>reduce</code> / <code>BigDecimal</code></td>
+</tr>
+<tr>
+<td>Listar productos filtrados por categoría</td>
+<td><code>filter</code> en BD (<code>findBy...</code>) + <code>stream()</code> para el DTO</td>
+</tr>
+<tr>
+<td>Validar el pedido antes de guardarlo</td>
+<td><code>record</code> + <code>jakarta.validation</code> + <code>Predicate</code></td>
+</tr>
+<tr>
+<td>Agrupar líneas del pedido por producto</td>
+<td><code>Collectors.groupingBy</code></td>
+</tr>
+<tr>
+<td>Mostrar los 5 más vendidos</td>
+<td><code>sorted(...).limit(5)</code></td>
+</tr>
+<tr>
+<td>Sesión del usuario</td>
+<td>no toques colecciones compartidas sin sincronizar</td>
+</tr>
+<tr>
+<td>Fechas de pedido</td>
+<td><code>Instant</code> + <code>DateTimeFormatter</code></td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="13-rendimiento-cuando-un-stream-te-hace-mas-lento">13. Rendimiento: cuándo un stream te hace más lento</h2>
+<h3 id="131-datos-reales-medidos-no-de-oidas">13.1 Datos reales (medidos, no de oídas)</h3>
+<p>Benchmark publicado en 2026 con <strong>1 millón</strong> de elementos (Java 21):</p>
+<table>
+<thead>
+<tr>
+<th>Operación</th>
+<th><code>for</code> clásico</th>
+<th>Stream (<code>mapToDouble</code>)</th>
+<th>Stream con boxing</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>filtrar + sumar</td>
+<td>11,6 ms</td>
+<td>18,2 ms</td>
+<td>21,3 ms</td>
+</tr>
+<tr>
+<td>agrupar por ciudad</td>
+<td>20,5 ms</td>
+<td>22,0 ms</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Qué dicen los números:</strong></p>
+<ol>
+<li>El bucle es más rápido, <strong>pero la diferencia son milisegundos</strong>. Una consulta a la BD cuesta más que todo eso junto.</li>
+<li><strong>Cómo escribes el stream importa más que stream vs bucle</strong>: <code>.mapToInt(...).sum()</code> gana a <code>.map(...).reduce(0, Integer::sum)</code> por el autoboxing.</li>
+<li><code>parallelStream()</code> en una máquina de pocos núcleos <strong>no aporta nada</strong> (18,4 vs 18,2 ms).</li>
+</ol>
+<blockquote>
+<p>🗣️ <strong>Toque Reddit:</strong> la frase mítica de r/java: <em>"Premature optimization is the root of all evil, but so is premature pessimism about streams"</em> — y en el otro extremo, el hilo <em>"Never. Ever. Ever."</em> donde alguien prohíbe streams en todo su proyecto. <strong>Ambos extremos están mal.</strong> La respuesta adulta: <em>legibilidad primero, medición después</em>.</p>
+</blockquote>
+<h3 id="132-cuando-si-usar-stream">13.2 Cuándo SÍ usar stream</h3>
+<ul>
+<li>Filtrar, transformar, resumir o agrupar una colección.</li>
+<li>Cuando el código se lee como una secuencia de pasos.</li>
+<li>Cuando no has medido un problema real de rendimiento.</li>
+</ul>
+<h3 id="133-cuando-no-usa-un-for">13.3 Cuándo NO (usa un <code>for</code>)</h3>
+<ul>
+<li>Necesitas <strong>salir anticipadamente</strong> con lógica compleja (<code>break</code>, <code>continue</code>, <code>return</code> desde dentro).</li>
+<li>Estás <strong>mutando</strong> estado local de forma complicada (una lambda no puede tocar variables no <code>final</code>).</li>
+<li>La versión con stream necesita 3 lambdas anidadas y un collector imposible de leer.</li>
+<li>Estás en un <strong>camino crítico</strong> y ya has medido que es lento.</li>
+</ul>
+<pre><code class="language-java">// Mejor como bucle: salir en cuanto encuentres
+for (Persona p : personas) {
+    if (p.getNombre().equals(&quot;buscar&quot;)) {
+        encontrado = p;
+        break;                     // ← un stream no puede hacer esto limpiamente
+    }
+}
+
+// Mejor como stream: filtrar + transformar + recolectar
+List&lt;String&gt; nombres = personas.stream()
+        .filter(p -&gt; p.edad() &gt;= 18)
+        .map(Persona::getNombre)
+        .toList();
+</code></pre>
+<h3 id="134-reglas-de-oro-de-rendimiento">13.4 Reglas de oro de rendimiento</h3>
+<ol>
+<li><strong><code>filter</code> antes que <code>map</code></strong> → procesas menos elementos.</li>
+<li><strong>Streams primitivos</strong> (<code>mapToInt</code>, <code>mapToDouble</code>) → evita boxing.</li>
+<li><strong><code>count()</code> en vez de <code>collect().size()</code></strong> → no materializa nada.</li>
+<li><strong><code>anyMatch/findFirst</code> en vez de <code>filter().collect()</code></strong> → cortan en el primero.</li>
+<li><strong><code>parallelStream()</code> solo si:</strong> muchos datos + coste alto por elemento + núcleos de sobra + medido. Y <strong>no</strong> con <code>limit</code>, <code>findFirst</code>, <code>sorted</code>, <code>distinct</code> (son operaciones que cuestan en paralelo).</li>
+<li><strong>Estructuras fáciles de partir</strong> para paralelo: <code>ArrayList</code> ✅, <code>HashSet</code>/<code>TreeSet</code> ✅, <code>LinkedList</code> ❌.</li>
+<li><strong>El mejor filtro es el <code>WHERE</code> de la BD</strong>, no un <code>filter()</code> de Java.</li>
+</ol>
+<hr>
+<h2 id="14-la-receta-mental-los-clics-paso-a-paso">14. La receta mental: los "clics" paso a paso</h2>
+<p>Esto es lo que querías: <strong>el guion que sigues en tu cabeza</strong> cuando te sientas a programar.</p>
+<h3 id="clic-1-antes-de-escribir-la-pregunta-de-la-coleccion">Clic 1 — Antes de escribir: la pregunta de la colección</h3>
+<pre><code>Tengo una colección y necesito algo de ella.
+│
+├─ ¿Quiero CAMBIARLA (añadir/borrar/modificar)?
+│    └─ SÍ → NO uses stream. Usa removeIf(), add(), set() o un for clásico.
+│
+├─ ¿Quiero transformar cada elemento a otro tipo?
+│    └─ map()   (o mapToInt si es número)
+│
+├─ ¿Quiero quedarme solo con algunos?
+│    └─ filter(predicado)
+│
+├─ ¿Quiero saber SI CUMPLEN algo?
+│    ├─ ¿Al menos uno?   → anyMatch()
+│    ├─ ¿Todos?          → allMatch()
+│    ├─ ¿Ninguno?        → noneMatch()
+│    └─ (NUNCA: filter + collect + size() &gt; 0)
+│
+├─ ¿Quiero CONTAR?
+│    └─ count()   (nunca filter + collect + size)
+│
+├─ ¿Quiero el PRIMERO que cumpla?
+│    └─ filter(...).findFirst()  → Optional
+│
+├─ ¿Quiero ORDENAR y quedarme con N?
+│    └─ sorted(comparator).limit(N)     ← ¡ordenar ANTES de cortar!
+│
+├─ ¿Quiero AGRUPAR?
+│    └─ Collectors.groupingBy(clave, downcollector)
+│
+├─ ¿Quiero UNIR todo en un String?
+│    └─ Collectors.joining(&quot;, &quot;)
+│
+└─ ¿Quiero reducirlo a UN valor?
+     └─ reduce(...) / sum() / max() / min()
+</code></pre>
+<h3 id="clic-2-el-orden-de-la-cadena-leelo-como-una-frase">Clic 2 — El orden de la cadena (léelo como una frase)</h3>
+<pre><code>fuente → [filtrar] → [transformar] → [ordenar] → [cortar] → terminal
+         filter      map              sorted      limit      toList/count/anyMatch
+</code></pre>
+<p><em>Regla:</em> <strong>cuanto más arriba filtras, menos trabajo.</strong> Y <strong>nunca</strong> hagas <code>limit()</code> antes de <code>sorted()</code> si querías "los N mejores".</p>
+<h3 id="clic-3-esto-es-java-o-es-la-base-de-datos">Clic 3 — ¿Esto es Java o es la base de datos?</h3>
+<pre><code>¿El filtro depende de datos que YA están cargados en memoria?
+   ├─ SÍ (pocos elementos, lógica de negocio) → stream en Java ✅
+   └─ NO (pueden ser miles desde la BD) → consulta JPA / Specification ❌ no stream
+</code></pre>
+<h3 id="clic-4-al-escribir-una-lambda-preguntate-3-cosas">Clic 4 — Al escribir una lambda, pregúntate 3 cosas</h3>
+<ol>
+<li><strong>¿Cuál es mi interfaz funcional?</strong> → <code>Predicate</code> (boolean), <code>Function</code> (transforma), <code>Consumer</code> (hace algo), <code>Supplier</code> (crea).</li>
+<li><strong>¿Necesito los tipos?</strong> → No. Borra <code>String</code>, <code>Integer</code>... el compilador infiere.</li>
+<li><strong>¿Puedo usar referencia a método?</strong> → Si la lambda solo llama a un método existente (<code>p -&gt; p.getNombre()</code> → <code>Persona::getNombre</code>), úsala.</li>
+</ol>
+<h3 id="clic-5-antes-de-dar-por-bueno-el-codigo">Clic 5 — Antes de dar por bueno el código</h3>
+<ul>
+<li>[ ] ¿He <strong>mutado</strong> algo dentro de una lambda? (casi siempre es un error)</li>
+<li>[ ] ¿He usado <code>.get()</code> sobre un <code>Optional</code> sin comprobar?</li>
+<li>[ ] ¿He cargado <strong>toda</strong> la BD para filtrar en Java?</li>
+<li>[ ] ¿He usado <code>==</code> con Strings o con <code>Integer</code>?</li>
+<li>[ ] ¿He usado <code>double</code> para dinero?</li>
+<li>[ ] ¿He puesto <code>limit</code> <strong>después</strong> de <code>sorted</code>?</li>
+<li>[ ] ¿La cadena cabe en pantalla o hay que extraerla a un método?</li>
+<li>[ ] ¿Esto es legacy (<code>Date</code>, <code>Vector</code>, <code>RestTemplate</code>) y lo he marcado?</li>
+</ul>
+<hr>
+<h2 id="15-errores-tipicos-de-examen-y-de-produccion">15. Errores típicos de examen y de producción</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Error</th>
+<th>Qué pasa realmente</th>
+<th>Solución</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>nums.remove(1)</code> en <code>List&lt;Integer&gt;</code></td>
+<td>borra por <strong>índice</strong>, no por valor</td>
+<td><code>remove(Integer.valueOf(1))</code> o <code>removeIf</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>if (s == "hola")</code></td>
+<td>compara <strong>referencias</strong>, no contenido</td>
+<td><code>s.equals("hola")</code> o <code>"hola".equals(s)</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>Integer a = 128, b = 128; a == b</code></td>
+<td>fuera del cache (-128..127) son objetos distintos</td>
+<td><code>a.equals(b)</code> / <code>a.compareTo(b) == 0</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>list.get(list.size())</code></td>
+<td><code>IndexOutOfBounds</code></td>
+<td>el último es <code>size() - 1</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td>Recorrer con <code>i &lt;= array.length</code></td>
+<td><code>ArrayIndexOutOfBoundsException</code></td>
+<td><code>i &lt; array.length</code></td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>filter(...).collect(toList()).size() &gt; 0</code></td>
+<td>procesa todo y crea lista para un boolean</td>
+<td><code>anyMatch(...)</code></td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>filter(...).collect(toList()).size()</code> para contar</td>
+<td>materializa todo</td>
+<td><code>.count()</code></td>
+</tr>
+<tr>
+<td>8</td>
+<td><code>limit(3)</code> antes de <code>sorted()</code></td>
+<td>te quedas 3 <strong>cualesquiera</strong></td>
+<td><code>sorted(...).limit(3)</code></td>
+</tr>
+<tr>
+<td>9</td>
+<td>Recorrer un stream dos veces</td>
+<td><code>IllegalStateException</code></td>
+<td>crea otro stream o guarda el resultado</td>
+</tr>
+<tr>
+<td>10</td>
+<td><code>stream()</code> para borrar elementos de la lista</td>
+<td><code>UnsupportedOperationException</code></td>
+<td><code>removeIf(...)</code></td>
+</tr>
+<tr>
+<td>11</td>
+<td>Lambda que modifica una variable exterior</td>
+<td>no compila (effectively final)</td>
+<td>copia a otra variable o usa un array de 1 elemento</td>
+</tr>
+<tr>
+<td>12</td>
+<td><code>List.of(...).add(x)</code></td>
+<td><code>UnsupportedOperationException</code></td>
+<td><code>new ArrayList&lt;&gt;(List.of(...))</code></td>
+</tr>
+<tr>
+<td>13</td>
+<td><code>Arrays.asList(...).add(x)</code></td>
+<td>igual: tamaño fijo</td>
+<td>igual que arriba</td>
+</tr>
+<tr>
+<td>14</td>
+<td><code>new BigDecimal(0.1)</code></td>
+<td>arrastra el error binario</td>
+<td><code>new BigDecimal("0.1")</code> o <code>valueOf</code></td>
+</tr>
+<tr>
+<td>15</td>
+<td><code>1.0</code> <code>.equals(1.00)</code> en <code>BigDecimal</code></td>
+<td><strong>false</strong> (escala distinta)</td>
+<td><code>compareTo(...) == 0</code></td>
+</tr>
+<tr>
+<td>16</td>
+<td><code>SimpleDateFormat</code> en un campo <code>static</code> de un <code>@Service</code></td>
+<td>fechas rotas <strong>solo en producción</strong></td>
+<td><code>DateTimeFormatter</code></td>
+</tr>
+<tr>
+<td>17</td>
+<td><code>p.getNombre()</code> sobre <code>record</code></td>
+<td>no compila</td>
+<td><code>p.nombre()</code> (accessor sin <code>get</code>)</td>
+</tr>
+<tr>
+<td>18</td>
+<td><code>Optional.get()</code> sin comprobar</td>
+<td>NPE con otra cara</td>
+<td><code>orElseThrow()</code> / <code>ifPresent</code></td>
+</tr>
+<tr>
+<td>19</td>
+<td>Imprimir un array</td>
+<td><code>[I@1b6d3586</code></td>
+<td><code>Arrays.toString(arr)</code></td>
+</tr>
+<tr>
+<td>20</td>
+<td><code>equals()</code> sin <code>hashCode()</code> (o al revés)</td>
+<td>el <code>HashMap</code>/<code>distinct()</code> no encuentra nada</td>
+<td>implementa <strong>los dos</strong>, o usa <code>record</code></td>
+</tr>
+<tr>
+<td>21</td>
+<td>Cachear <code>stream()</code> en un campo</td>
+<td>stream de un solo uso → excepción</td>
+<td>crea el stream en cada llamada</td>
+</tr>
+<tr>
+<td>22</td>
+<td><code>import javax.persistence.*</code></td>
+<td>no compila en Boot 3+</td>
+<td><code>import jakarta.persistence.*</code></td>
+</tr>
+<tr>
+<td>23</td>
+<td><code>new Thread(...)</code> en un <code>@Service</code></td>
+<td>cuelgues y recursos perdidos</td>
+<td><code>ExecutorService</code> / virtual threads</td>
+</tr>
+<tr>
+<td>24</td>
+<td>Devolver la entidad JPA por REST</td>
+<td><code>LazyInitializationException</code>, fuga de datos</td>
+<td>DTO <code>record</code> + mapeo</td>
+</tr>
+<tr>
+<td>25</td>
+<td><code>e.printStackTrace()</code></td>
+<td>se pierde en los logs del contenedor</td>
+<td><code>log.error("...", e)</code></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>🗣️ <strong>Toque Reddit:</strong> el comentario que resume la tabla entera: <em>"Half of Java bugs are either <code>==</code> on Strings, <code>remove(int)</code> on a boxed list, or a date formatter shared across threads. The other half is N+1."</em> — y no exagera.</p>
+</blockquote>
+<hr>
+<h2 id="16-chuleta-rapida">16. Chuleta rápida</h2>
+<h3 id="lambda-sintaxis-en-una-linea">Lambda: sintaxis en una línea</h3>
+<pre><code class="language-java">(parámetros) -&gt; expresión          // 1 línea, sin return
+(parámetros) -&gt; { varias; líneas; return x; }
+x -&gt; x * 2                         // 1 parámetro: sin paréntesis
+() -&gt; algo                         // 0 parámetros: paréntesis obligatorios
+</code></pre>
+<h3 id="las-4-interfaces-memoriza-la-tabla">Las 4 interfaces (memoriza la tabla)</h3>
+<pre><code>Function&lt;T,R&gt;    T -&gt; R       apply()
+Predicate&lt;T&gt;     T -&gt; boolean test()
+Consumer&lt;T&gt;      T -&gt; void    accept()
+Supplier&lt;R&gt;     () -&gt; R      get()
+</code></pre>
+<h3 id="streams-fuente-intermedias-terminal">Streams: fuente → intermedias → terminal</h3>
+<pre><code class="language-java">coleccion.stream().filter(...).map(...).sorted(...).limit(n).toList();
+//          filtrar    transformar  ordenar     cortar    materializar
+</code></pre>
+<h3 id="trampa-solucion">Trampa → solución</h3>
+<pre><code class="language-java">filter().collect().size() &gt; 0   →   anyMatch()
+filter().collect().size()       →   count()
+filter().findFirst()            →   Optional&lt;T&gt;
+removeIf(pred)                  →   borrar según condición
+sorted().limit(n)               →   top N
+groupingBy(clave)               →   Map&lt;clave, List&lt;T&gt;&gt;
+List.of(...)                    →   lista inmutable
+record Clase(...)               →   DTO sin boilerplate
+LocalDate / Instant             →   en vez de Date
+BigDecimal                      →   en vez de double
+RestClient / @HttpExchange      →   en vez de RestTemplate
+jakarta.*                       →   en vez de javax.*
+</code></pre>
+<h3 id="fechas-en-una-frase">Fechas en una frase</h3>
+<pre><code class="language-java">LocalDate → calendario (fecha visible)      LocalTime → hora
+Instant   → momento UTC (auditorías)        ZonedDateTime → con zona
+Duration  → cuánto tiempo (duración)        Period   → años/meses/días
+DateTimeFormatter → formatear (thread-safe)
+</code></pre>
+<h3 id="el-orden-mental-de-un-filtro">El orden mental de un filtro</h3>
+<pre><code class="language-java">1. ¿Lo hace la BD?   →  sí → Specification / findBy...
+2. ¿Lo hace Java?    →  filter → map → sorted → limit → toList
+3. ¿Es una consulta? →  anyMatch / allMatch / count / findFirst
+4. ¿Es una modificación? → removeIf / add / set (¡nunca stream!)
+</code></pre>
+<hr>
+<h2 id="17-ejercicios-para-que-el-cuerpo-aprenda">17. Ejercicios para que el cuerpo aprenda</h2>
+<blockquote>
+<p>Hazlos <strong>sin mirar</strong>, luego compara. Si aciertas a la primera, ya está en tu memoria muscular.</p>
+</blockquote>
+<p><strong>1.</strong> Dada <code>List&lt;Integer&gt; nums</code>, devuelve solo los pares, ordenados de mayor a menor.</p>
+<details><summary>Solución</summary>
+
+
+<pre><code class="language-java">List&lt;Integer&gt; res = nums.stream()
+        .filter(n -&gt; n % 2 == 0)
+        .sorted(Comparator.reverseOrder())
+        .toList();
+</code></pre>
+
+</details>
+
+<p><strong>2.</strong> Cuenta cuántas personas nacieron en 1977 <strong>sin crear listas intermedias</strong>.</p>
+<details><summary>Solución</summary>
+
+
+<pre><code class="language-java">long n = personas.stream()
+        .filter(p -&gt; p.getFechaNacimiento().getYear() == 1977)
+        .count();
+</code></pre>
+
+</details>
+
+<p><strong>3.</strong> Devuelve un <code>Map&lt;String, Long&gt;</code> con cuántas personas hay por apellido.</p>
+<details><summary>Solución</summary>
+
+
+<pre><code class="language-java">Map&lt;String, Long&gt; porApellido = personas.stream()
+        .collect(Collectors.groupingBy(Persona::getApellidos, Collectors.counting()));
+</code></pre>
+
+</details>
+
+<p><strong>4.</strong> Borra de la lista (sin stream) todas las personas menores de 18.</p>
+<details><summary>Solución</summary>
+
+
+<pre><code class="language-java">personas.removeIf(p -&gt; p.edad() &lt; 18);
+</code></pre>
+
+</details>
+
+<p><strong>5.</strong> Devuelve <code>true</code> si <strong>alguna</strong> persona tiene el nombre vacío o nulo.</p>
+<details><summary>Solución</summary>
+
+
+<pre><code class="language-java">boolean hayRara = personas.stream()
+        .anyMatch(p -&gt; p.getNombre() == null || p.getNombre().isBlank());
+</code></pre>
+
+</details>
+
+<p><strong>6.</strong> Dado un <code>Map&lt;String, Integer&gt; stock</code>, devuelve un <code>List&lt;String&gt;</code> con las claves que tengan stock &gt; 0, ordenadas alfabéticamente.</p>
+<details><summary>Solución</summary>
+
+
+<pre><code class="language-java">List&lt;String&gt; conStock = stock.entrySet().stream()
+        .filter(e -&gt; e.getValue() &gt; 0)
+        .map(Map.Entry::getKey)
+        .sorted()
+        .toList();
+</code></pre>
+
+</details>
+
+<p><strong>7.</strong> Escribe la versión <strong>incorrecta</strong> de la 5 y explica por qué es incorrecta.</p>
+<details><summary>Solución</summary>
+
+
+<pre><code class="language-java">// ❌ procesa TODOS los elementos y construye una lista completa para devolver un booleano
+boolean hay = personas.stream()
+        .filter(p -&gt; p.getNombre() == null || p.getNombre().isBlank())
+        .collect(Collectors.toList()).size() &gt; 0;
+// Corte en seco con anyMatch → para en el primero que encuentre.
+</code></pre>
+
+</details>
+
+<p><strong>8.</strong> Calcula la suma de precios de un carrito usando <code>BigDecimal</code> (nunca <code>double</code>).</p>
+<details><summary>Solución</summary>
+
+
+<pre><code class="language-java">BigDecimal total = carrito.getLineas().stream()
+        .map(Linea::subtotal)                       // ya viene en BigDecimal
+        .reduce(BigDecimal.ZERO, BigDecimal::add)
+        .setScale(2, RoundingMode.HALF_UP);
+</code></pre>
+
+</details>
+
+<hr>
+<h2 id="18-recursos-y-referencias">18. Recursos y referencias</h2>
+<h3 id="documentacion-oficial-la-que-manda">Documentación oficial (la que manda)</h3>
+<ul>
+<li><strong>Java SE API (JDK 25):</strong> <a href="https://docs.oracle.com/en/java/javase/25/docs/api/">https://docs.oracle.com/en/java/javase/25/docs/api/</a></li>
+<li><strong>Tutorial de lambdas (Oracle):</strong> <a href="https://docs.oracle.com/javase/tutorial/java/javaOO/lambdaexpressions.html">https://docs.oracle.com/javase/tutorial/java/javaOO/lambdaexpressions.html</a></li>
+<li><strong><code>Stream</code> (java.util.stream):</strong> <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html">https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html</a></li>
+<li><strong>Colecciones inmutables (Oracle):</strong> <a href="https://docs.oracle.com/en/java/javase/21/core/creating-immutable-lists-sets-and-maps.html">https://docs.oracle.com/en/java/javase/21/core/creating-immutable-lists-sets-and-maps.html</a></li>
+<li><strong>SequencedCollection (JEP 431):</strong> <a href="https://openjdk.org/jeps/431">https://openjdk.org/jeps/431</a></li>
+<li><strong><code>java.time</code> (dev.java):</strong> <a href="https://dev.java/learn/date-time/">https://dev.java/learn/date-time/</a></li>
+<li><strong>Lista de APIs deprecated (JDK):</strong> <a href="https://docs.oracle.com/en/java/javase/25/docs/api/deprecated-list.html">https://docs.oracle.com/en/java/javase/25/docs/api/deprecated-list.html</a></li>
+</ul>
+<h3 id="spring">Spring</h3>
+<ul>
+<li><strong>Spring Boot 4.2.0 (nov 2026):</strong> <a href="https://spring.io/blog/2026/11/19/spring-boot-4-2-0-available-now">https://spring.io/blog/2026/11/19/spring-boot-4-2-0-available-now</a></li>
+<li><strong>Spring Boot 4.0 Release Notes:</strong> <a href="https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-4.0-Release-Notes">https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-4.0-Release-Notes</a></li>
+<li><strong>Migration Guide (3.5 → 4.0):</strong> <a href="https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-4.0-Migration-Guide">https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-4.0-Migration-Guide</a></li>
+<li><strong>Spring Framework 7.0 GA:</strong> <a href="https://spring.io/blog/2025/11/13/spring-framework-7-0-general-availability">https://spring.io/blog/2025/11/13/spring-framework-7-0-general-availability</a></li>
+<li><strong>The future of HTTP clients (RestTemplate → RestClient):</strong> <a href="https://spring.io/blog/2025/09/30/the-state-of-http-clients-in-spring/">https://spring.io/blog/2025/09/30/the-state-of-http-clients-in-spring/</a></li>
+<li><strong>Spring Boot Reference — Calling REST services:</strong> <a href="https://docs.spring.io/spring-boot/reference/io/rest-client.html">https://docs.spring.io/spring-boot/reference/io/rest-client.html</a></li>
+</ul>
+<h3 id="comunidad-y-contraste-para-el-toque-humano">Comunidad y contraste (para el toque humano)</h3>
+<ul>
+<li><strong>Baeldung — Streams vs Loops:</strong> <a href="https://www.baeldung.com/java-streams-vs-loops">https://www.baeldung.com/java-streams-vs-loops</a></li>
+<li><strong>r/java, r/learnjava, r/SpringBoot</strong> — busca <em>"when should I use streams"</em>, <em>"ArrayList vs LinkedList"</em>, <em>"RestTemplate deprecated"</em>: ahí está la opinión real (y el humor).</li>
+<li><strong>Error Prone — <code>JdkObsolete</code>:</strong> <a href="https://errorprone.info/bugpattern/JdkObsolete">https://errorprone.info/bugpattern/JdkObsolete</a> (la lista que usan las herramientas para avisarte de <code>Vector</code>/<code>Hashtable</code>).</li>
+<li><strong>Libro de referencia:</strong> <em>Java 8 in Action</em> (Urma, Fusco, Mycroft) — antiguo pero sigue siendo el mejor para entender lambdas y streams <strong>por dentro</strong>.</li>
+</ul>
+<h3 id="apuntes-del-profesor-en-pdfprofesorprogramacion">Apuntes del profesor (en <code>PDFPROFESOR/PROGRAMACIÓN</code>)</h3>
+<table>
+<thead>
+<tr>
+<th>PDF</th>
+<th>Qué aporta</th>
+<th>Estado en 2026</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>1. Interfaces funcionales. Expresiones lambda en Java</em></td>
+<td>Definición, <code>Function</code>/<code>Predicate</code>/<code>Consumer</code>/<code>Supplier</code>, buenas prácticas</td>
+<td>✅ <strong>Todo vigente.</strong> Es la base exacta</td>
+</tr>
+<tr>
+<td><em>2. Streams en Java</em></td>
+<td><code>filter</code>, <code>map</code>, <code>sorted</code>, <code>count</code>, <code>distinct</code>, <code>takeWhile</code>, referencias a métodos</td>
+<td>✅ Vigente. <strong>Añade:</strong> <code>dropWhile</code>, <code>toList()</code> directo, <code>Collectors</code> modernos, records</td>
+</tr>
+<tr>
+<td><em>Introducción a Lambda y API Stream (Oracle, 2015)</em></td>
+<td>Pipeline filtro/mapeo/reducción, <code>Collectors</code>, streams paralelos</td>
+<td>✅ Conceptos intactos. ⚠️ ejemplos Java 8: hoy hay <code>toList()</code>, <code>takeWhile</code> (9+), <code>dropWhile</code> (16+)</td>
+</tr>
+<tr>
+<td><em>BufferedInputStream</em></td>
+<td>Buffer intermedio, <code>mark()</code>/<code>reset()</code>, copia de binarios</td>
+<td>✅ Concepto vigente. ⚠️ para copiar hoy: <code>transferTo()</code> / <code>Files.copy</code></td>
+</tr>
+<tr>
+<td><em>Referencia ampliación</em> (patrón Builder, Logger)</td>
+<td>Builder y Logger</td>
+<td>✅ Vigente — el Builder con <code>record</code> es más limpio hoy</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<blockquote>
+<p><strong>Última reflexión:</strong> estos apuntes existen para que un día los cierres. Cuando dejes de necesitar mirar <code>filter</code> para acordarte de <code>filter</code>, habrás ganado lo importante: <strong>no memorizar sintaxis, sino reconocer el problema y saber qué pieza le corresponde</strong>. Ese es el clic.</p>
+<p><em>Y si algún día en un code review te dicen "esto mejor con un stream", ya sabrás contestar: "depende de si hay que salir antes o si la BD puede filtrarlo mejor". Ahí ya no eres junior.</em></p>
+</blockquote>
+<hr>
+<p><em>Generado el 2026-12-15 · contrastado con documentación oficial de Java SE 25/27, Spring Boot 4.2.0, Spring Framework 7.1 y comunidad (r/java, r/SpringBoot, Stack Overflow, Baeldung).</em></p>
+</body>
+</html>
