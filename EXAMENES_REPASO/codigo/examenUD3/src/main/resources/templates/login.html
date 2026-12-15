@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="https://www.thymeleaf.org">
+    <head>
+        <title>Página de inicio de sesión</title>
+    </head>
+    <body>
+        
+        <form th:action="@{/login}" method="post">
+            <div><label> Usuario : <input type="text" name="usuario"/> </label></div>
+            <div><label> Contraseña : <input type="password" name="contraseña"/> </label></div>
+            <div><input type="submit" value="Inicio de sesión"/></div>
+        </form>
+    </body>
+</html>
