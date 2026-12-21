@@ -232,3 +232,35 @@ public class ProductoController {
 
 }
 ```
+# PROBLEMA
+Exisito un problema con la bases de datos, en clases usabamos MYSQL y en casa uso POSTGRESQL asi que tuve que cambiar el tema de de usuarios y mas movidas...
+Tambien en clases empece haciendo el 1:N asi que veremos datos que no deberia de existir.
+
+
+Yo hice un APIREST, asi que uso BRUNO.
+
+el GET es así:
+![Código del objeto Quizz](img%20-%20documents/D1-UD4.1.png)
+
+y el POST para crear es el siguiente:
+![Código del objeto Quizz](img%20-%20documents/D1-UD4.2.png)
+
+
+en mi bases de datos de POST la siugiente tabla
+![Código del objeto Quizz](img%20-%20documents/D1-UD4.3.png)
+
+
+y haciendo lo siguiente
+```sql
+SELECT * FROM producto;
+```
+
+tenemos los siguiente resultado:
+![Código del objeto Quizz](img%20-%20documents/D1-UD4.4.png)
+
+
+# INFORMACIÓN
+
+la información sale de la teoria que el profe tiene el aulavirtual.
+mi propia teoria en ApuntesConIA gracias a OpenCode
+y información y estructura sacada de Gemini
