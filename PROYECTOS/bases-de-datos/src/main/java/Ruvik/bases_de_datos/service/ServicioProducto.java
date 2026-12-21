@@ -4,6 +4,7 @@ import Ruvik.bases_de_datos.entity.Producto;
 import Ruvik.bases_de_datos.repository.ProductoRepository;
 import org.springframework.stereotype.Service;
 
+import java.time.Instant;
 import java.util.List;
 
 @Service
@@ -22,6 +23,7 @@ public class ServicioProducto {
 
     // GUARDAR INFORMACIÓN
     public void guardarProducto(Producto producto) {
+        producto.setFechaActualizacion(Instant.now());
         repository.save(producto);
     }
 
