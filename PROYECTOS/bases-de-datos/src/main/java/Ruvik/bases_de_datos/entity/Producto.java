@@ -3,6 +3,8 @@ package Ruvik.bases_de_datos.entity;
 import jakarta.persistence.*;
 
 import java.math.BigDecimal;
+import java.time.Instant;
+import java.time.LocalDate;
 
 @Entity
 @Table(name = "producto")
@@ -18,6 +20,7 @@ public class Producto {
     private BigDecimal precio;
     //@Column(name = "stock", nullable = false)
     private Integer stock;
+    private Instant fechaActualizacion;
 
     // EL ENUM
     @Enumerated(EnumType.STRING)
@@ -65,5 +68,29 @@ public class Producto {
 
     public void setStock(Integer stock) {
         this.stock = stock;
+    }
+
+    public Categoria getCategoria() {
+        return categoria;
+    }
+
+    public void setCategoria(Categoria categoria) {
+        this.categoria = categoria;
+    }
+
+    public EstadoStock getEstado() {
+        return estado;
+    }
+
+    public void setEstado(EstadoStock estado) {
+        this.estado = estado;
+    }
+
+    public Instant getFechaActualizacion() {
+        return fechaActualizacion;
+    }
+
+    public void setFechaActualizacion(Instant fechaActualizacion) {
+        this.fechaActualizacion = fechaActualizacion;
     }
 }

@@ -25,6 +25,17 @@ public class Categoria {
         this.nombre = nombre;
     }
 
+    public void addProducto(Producto producto) {
+        productos.add(producto);
+        producto.setCategoria(this);
+    }
+
+    public void removeProducto(Producto producto) {
+        productos.remove(producto);
+        producto.setCategoria(null);
+    }
+
+
     public Long getId() {
         return id;
     }
@@ -39,5 +50,9 @@ public class Categoria {
 
     public void setNombre(String nombre) {
         this.nombre = nombre;
+    }
+
+    public List<Producto> getProductos() {
+        return productos;
     }
 }
