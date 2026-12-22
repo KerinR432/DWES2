@@ -1,6 +1,7 @@
 package Ruvik.bases_de_datos.repository;
 
 import Ruvik.bases_de_datos.entity.Categoria;
+import Ruvik.bases_de_datos.entity.Producto;
 import org.springframework.data.repository.CrudRepository;
 
 import java.util.List;

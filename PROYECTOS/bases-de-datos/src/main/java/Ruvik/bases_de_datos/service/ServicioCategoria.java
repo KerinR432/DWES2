@@ -1,6 +1,7 @@
 package Ruvik.bases_de_datos.service;
 
 import Ruvik.bases_de_datos.entity.Categoria;
+import Ruvik.bases_de_datos.entity.Producto;
 import Ruvik.bases_de_datos.repository.CategoriaRepository;
 
 import org.springframework.stereotype.Service;
@@ -32,4 +33,6 @@ public class ServicioCategoria {
     public void guardarCategoria(Categoria categoria) {
         categoriaRepository.save(categoria);
     }
+
+
 }

@@ -1,6 +1,8 @@
 package Ruvik.bases_de_datos.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
+import tools.jackson.databind.annotation.JsonSerialize;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -28,6 +30,7 @@ public class Producto {
 
     //CONEXIÓN CON TABLAS
     @ManyToOne(fetch = FetchType.LAZY,optional = false)
+    @JsonIgnore
     private Categoria categoria;
 
     protected Producto() {}
